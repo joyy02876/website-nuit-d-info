@@ -1,0 +1,26 @@
+app = "surfrider-2046"      # change to a unique name
+primary_region = "cdg"
+
+[build]
+
+[env]
+  PORT = "8080"
+  DB_PATH = "/data/surfrider.db"
+  # CHALLENGE_VAULT_URL = "https://..."   (set with: fly secrets set / or here)
+  # CHALLENGE_REEF_URL  = "https://..."
+
+[mounts]
+  source = "surfdata"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"   # never sleep: jury must not wait on a cold start
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[http_service.checks]]
+  path = "/healthz"
+  interval = "15s"
+  timeout = "3s"

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SURFRIDER 2046 — The Ocean Is Your Interface</title>
+<meta name="description" content="Track surf sessions, report what you see in the ocean, and reach the same app from curl.">
+<style>
+:root{--d0:#020b14;--d1:#04182a;--d2:#07304a;--d3:#0b5c7a;--cy:#2be4d6;--bl:#3b9cff;--tx:#eaf7fa;--mu:#8fb6c4;--ln:#12405c;--warn:#ffcf5c;--bad:#ff8080;--ser:"Iowan Old Style","Palatino Linotype",Georgia,serif;--ui:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--tx);font:16px/1.6 var(--ui);background:var(--bg,#0b5c7a);transition:background .4s}
+a{color:var(--cy)}:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:.8rem clamp(1rem,4vw,2.5rem);background:linear-gradient(rgba(2,11,20,.7),transparent)}
+.top b{letter-spacing:.2em;font:700 .95rem var(--ser)}
+.top nav{display:flex;gap:.2rem;flex-wrap:wrap}.top nav a{color:var(--tx);text-decoration:none;padding:.3rem .7rem;border-radius:99px;font-size:.88rem;opacity:.8}.top nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+@media(max-width:700px){.top nav a:nth-child(n+4){display:none}}
+section{position:relative;padding:6rem clamp(1.2rem,6vw,5rem);max-width:1100px;margin:0 auto}
+.full{min-height:100vh;max-width:none;display:grid;place-items:center;text-align:center;overflow:hidden;background:linear-gradient(#0b5c7a,#07304a 70%,#04182a);isolation:isolate}
+.photo{position:absolute;inset:0;z-index:-2;background:var(--hero,none) center/cover;opacity:.55}
+.full svg.waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:42%;z-index:-1}
+.w1{animation:drift 14s ease-in-out infinite alternate}.w2{animation:drift 10s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translateX(-6%)}}
+.dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cy);opacity:.35;animation:rise 12s linear infinite;z-index:-1}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-110vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.eyebrow{letter-spacing:.35em;font-size:.78rem;color:var(--cy)}
+h1{font:700 clamp(2.6rem,10vw,6.5rem)/1 var(--ser);letter-spacing:.06em;margin:.3em 0 .1em;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+.tag{letter-spacing:.3em;font-size:clamp(.8rem,2.4vw,1.1rem)}
+.lead{max-width:34rem;margin:1.5rem auto 2rem;color:#cfe7ee}
+h2{font:700 clamp(1.7rem,4vw,2.6rem)/1.15 var(--ser);margin:.2em 0 .5em}
+.mu{color:var(--mu)}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--cy);color:var(--d0);font:700 1rem var(--ui);padding:.8rem 1.6rem;border-radius:99px;text-decoration:none}
+.btn:hover{background:#6ff3e8}.btn.alt{background:transparent;color:var(--tx);border:1.5px solid var(--cy)}.btn.alt:hover{background:rgba(43,228,214,.15)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.soon{display:inline-block;border:1px solid var(--warn);color:var(--warn);border-radius:99px;padding:.6rem 1.3rem;font-weight:700;letter-spacing:.1em}
+.demo{background:#3a2f0a;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:.1rem .5rem;font-size:.72rem;vertical-align:middle}
+.sonarwrap{display:grid;gap:2rem;align-items:center}@media(min-width:850px){.sonarwrap{grid-template-columns:1fr 1fr}}
+.sonar{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:auto}.sonar svg{width:100%;height:100%}
+.sweep{transform-origin:50% 50%;animation:spin 7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.blip{position:absolute;transform:translate(-50%,-50%);width:2.6rem;height:2.6rem;border-radius:50%;border:2px solid var(--cy);background:var(--d1);cursor:pointer;display:grid;place-items:center;color:var(--cy);font-weight:700;padding:0}
+.blip::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid var(--cy);opacity:.5;animation:ping 2.4s ease-out infinite}@keyframes ping{to{transform:scale(1.5);opacity:0}}
+.blip[aria-pressed=true],.blip:hover{background:var(--cy);color:var(--d0)}
+.dest{border-left:3px solid var(--cy);padding:.4rem 1.2rem;min-height:11rem}
+.dest h3{font:700 1.6rem var(--ser);margin:.1em 0}
+.dir{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem;padding:0;list-style:none}.dir a{font-size:.88rem}
+.bg1{background:linear-gradient(#04182a,#031220)}.bg2{background:#031220}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:rgba(7,48,74,.55);border:1px solid var(--ln);border-radius:14px;padding:1.1rem}
+.card h3{margin:0 0 .3rem;font:700 1.15rem var(--ser)}.big{font:700 2.6rem var(--ser);color:var(--cy);line-height:1}
+.spot img,.spot .ph{display:block;width:100%;height:92px;border-radius:8px;margin-bottom:.6rem;background:linear-gradient(135deg,var(--d3),var(--d2));object-fit:cover}
+form.card{max-width:520px}label{display:block;margin:.7rem 0 .2rem;font-size:.88rem;color:var(--mu)}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--d0);border:1px solid var(--ln);border-radius:9px;padding:.6rem}
+.msg{min-height:1.5em;margin-top:.7rem}.ok{color:var(--cy)}.err{color:var(--bad)}
+.cols{display:grid;gap:1.2rem}@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}}
+.row{border-top:1px solid var(--ln);padding:.55rem 0}.row:first-child{border:0}
+.term{background:#010609;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.term .bar{display:flex;gap:.4rem;align-items:center;padding:.5rem .8rem;background:var(--d1);font:.8rem var(--mono);color:var(--mu)}.term .bar i{width:10px;height:10px;border-radius:50%;background:#2a4a5e}
+.term pre{margin:0;padding:1rem;min-height:21rem;max-height:30rem;overflow:auto;font:13px/1.25 var(--mono);color:#b8f5ee;white-space:pre}
+.btns{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}
+.vault,.reef{border-radius:18px;padding:clamp(1.2rem,4vw,2.5rem);border:1px solid var(--ln);display:grid;gap:1.5rem;align-items:center}@media(min-width:800px){.vault,.reef{grid-template-columns:1fr 1fr}}
+.vault{background:radial-gradient(circle at 70% 40%,#10324a,#020b14)}.reef{background:linear-gradient(#0c6d85,#073a52)}
+.door{width:100%;max-width:300px;margin:auto;cursor:pointer;background:none;border:0;padding:0}.door svg{width:100%}
+.door .lock{transition:transform .5s}.door.open .lock{transform:translateY(-14px) rotate(-18deg)}.door.open .gap{opacity:1}.gap{opacity:0;transition:opacity .5s}
+.blocks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:320px;margin:auto}.blocks b{height:20px;border-radius:4px;background:#ff9f5a;transition:opacity .3s,transform .3s}.blocks b:nth-child(3n){background:#ffd166}.blocks b:nth-child(4n){background:#ef6f6c}.blocks b.gone{opacity:.08;transform:scale(.7)}
+.ball{width:14px;height:14px;border-radius:50%;background:#fff;margin:14px auto 0;position:relative;left:var(--bx,0)}
+.alert{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:.5rem 1rem;margin:1rem 0;font-size:.9rem}
+footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem}
+</style></head>
+<body>
+<header class="top"><b>SURFRIDER 2046</b><nav aria-label="Main"><a href="#sonar">Sonar</a><a href="#surf">Surf Command</a><a href="#terminal">Deep Terminal</a><a href="#vault">Sunken Vault</a><a href="#reef">Breaker Reef</a><a href="#mission">Mission Control</a></nav></header>
+
+<section class="full" id="top">
+ <div class="photo" id="photo"></div>
+ <div id="dots" aria-hidden="true"></div>
+ <div><div class="eyebrow">NUIT DE L'INFO 2026 · 20TH EDITION</div>
+ <h1>SURFRIDER 2046</h1><div class="tag">THE OCEAN IS YOUR INTERFACE.</div>
+ <p class="lead">Explore the ocean. Understand your environment. Track your journey. Help protect what connects us all.</p>
+ <a class="btn" href="#sonar">Begin the descent</a></div>
+ <svg class="waves" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 120C200 60 400 190 640 120S1040 60 1240 130 1500 90 1600 120V300H0Z" fill="#07304a" opacity=".6"/><path class="w2" d="M0 170C220 120 420 230 700 170S1100 120 1300 180 1500 150 1600 170V300H0Z" fill="#04182a"/></svg>
+</section>
+
+<section id="sonar" class="bg1" style="max-width:none"><div style="max-width:1100px;margin:auto">
+ <div class="eyebrow">SONAR</div><h2>Five signals on the radar.</h2>
+ <div class="sonarwrap">
+  <div class="sonar"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#12405c"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="32"/><path d="M4 100h192M100 4v192"/></g><g class="sweep"><path d="M100 100V4A96 96 0 0 1 168 32Z" fill="#2be4d6" opacity=".22"/></g></svg><div id="blips"></div></div>
+  <div class="dest" id="dest" aria-live="polite"><h3>Select a signal</h3><p class="mu">Tap a point on the radar to reveal where it leads.</p></div>
+ </div>
+ <ul class="dir" id="dir"><li class="mu">All destinations:</li></ul>
+</div></section>
+
+<section id="surf" class="bg2" style="max-width:none"><div style="max-width:1100px;margin:auto">
+ <div class="eyebrow">SURF COMMAND</div><h2>Spots, sessions, observations.</h2>
+ <p class="mu">Conditions below are <span class="demo">DEMO DATA</span> — illustrative values, not measurements. No live provider is connected.</p>
+ <div class="grid" id="spots" style="margin:1.5rem 0"></div>
+ <div class="cols">
+  <form class="card" id="fs"><h3>Record a session</h3>
+   <label for="s-spot">Spot</label><select id="s-spot" name="spot"></select>
+   <label for="s-min">Minutes in water (5–600)</label><input id="s-min" name="minutes" type="number" min="5" max="600" value="60" required>
+   <label for="s-rat">Rating (1–5)</label><input id="s-rat" name="rating" type="number" min="1" max="5" value="3" required>
+   <label for="s-nick">Nickname (optional)</label><input id="s-nick" name="nickname" maxlength="24">
+   <label for="s-note">Note (optional)</label><input id="s-note" name="note" maxlength="140">
+   <p><button class="btn" type="submit">Save session</button></p><div class="msg" role="status"></div></form>
+  <form class="card" id="fr"><h3>Report an observation</h3>
+   <label for="r-spot">Spot</label><select id="r-spot" name="spot"></select>
+   <label for="r-kind">What did you see?</label><select id="r-kind" name="kind"><option value="plastic">Plastic / marine debris</option><option value="water_quality">Water pollution</option><option value="wildlife">Wildlife</option><option value="erosion">Erosion</option><option value="other">Other</option></select>
+   <label for="r-sev">Severity (1–5)</label><input id="r-sev" name="severity" type="number" min="1" max="5" value="2" required>
+   <label for="r-it">Items counted (0–999)</label><input id="r-it" name="items" type="number" min="0" max="999" value="0">
+   <label for="r-note">Note (optional)</label><input id="r-note" name="note" maxlength="140">
+   <p><button class="btn" type="submit">Send report</button></p><div class="msg" role="status"></div></form>
+ </div>
+ <h2 style="margin-top:3rem">My ocean activity &amp; impact</h2>
+ <p class="mu">Computed only from what has been recorded in this app (browser and terminal together).</p>
+ <div class="grid" id="stats"></div>
+ <div class="cols" style="margin-top:1.2rem"><div class="card"><h3>Recent sessions</h3><div id="ls"></div></div><div class="card"><h3>Recent observations</h3><div id="lr"></div></div></div>
+</div></section>
+
+<section id="terminal" class="bg1" style="max-width:none"><div style="max-width:1100px;margin:auto">
+ <div class="eyebrow">DEEP TERMINAL</div><h2>The same station, in plain text.</h2>
+ <p class="mu">These buttons send the real HTTP requests a terminal would. The output is exactly what <code>curl</code> receives (<code>text/plain</code>).</p>
+ <div class="btns">
+  <button class="btn" id="btn-station" type="button">1 · Show station</button>
+  <button class="btn" id="btn-record" type="button">2 · Record a session</button>
+  <button class="btn" id="btn-list" type="button">3 · View sessions</button>
+ </div>
+ <div class="term"><div class="bar"><i></i><i></i><i></i><span id="cmd">$ ready</span></div><pre id="out" aria-live="polite" tabindex="0">Press a button above.</pre></div>
+ <p class="mu" style="font-size:.85rem">Try it yourself: <code>curl -sL <span class="o"></span></code> · <code>curl -d "spot=Monastir&amp;duration=60" <span class="o"></span>/sessions</code></p>
+</div></section>
+
+<section id="vault" class="bg2" style="max-width:none"><div style="max-width:1100px;margin:auto">
+ <div class="eyebrow">DESTINATION · CYBER ESCAPE</div><h2>The Sunken Vault</h2>
+ <div class="vault"><div>
+  <div class="alert">⚠ STATION ALERT — vault security system corrupted. Access codes unreadable.</div>
+  <p>An abandoned research vault was found on the seabed. Its locks answer to cybersecurity puzzles. Crack them before the pressure seals shut for good.</p>
+  <div id="vaultcta"></div></div>
+  <button class="door" id="door" type="button" aria-label="Touch the vault lock"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#0b2233" stroke="#2be4d6" stroke-width="3"/><circle cx="100" cy="100" r="66" fill="none" stroke="#12405c" stroke-width="6" stroke-dasharray="6 10"/><rect class="gap" x="96" y="20" width="8" height="160" fill="#2be4d6"/><g class="lock"><rect x="78" y="88" width="44" height="36" rx="6" fill="#2be4d6"/><path d="M86 88v-12a14 14 0 0 1 28 0v12" fill="none" stroke="#2be4d6" stroke-width="7"/></g></svg></button>
+ </div>
+</div></section>
+
+<section id="reef" class="bg1" style="max-width:none"><div style="max-width:1100px;margin:auto">
+ <div class="eyebrow">DESTINATION · BREAKOUT</div><h2>The Breaker Reef</h2>
+ <div class="reef"><div><p>Corrupted data blocks have smothered a living reef. Bounce the tide, break every block, and bring the colors back.</p><div id="reefcta"></div></div>
+  <div><div class="blocks" id="blocks" aria-hidden="true"></div><div class="ball" id="ball" aria-hidden="true"></div></div></div>
+</div></section>
+
+<section id="mission" class="bg2" style="max-width:none"><div style="max-width:1100px;margin:auto">
+ <div class="eyebrow">MISSION CONTROL</div><h2>Team &amp; technical notes.</h2>
+ <div class="grid">
+  <div class="card"><h3>Team</h3><div id="team" class="mu"></div></div>
+  <div class="card"><h3>Challenges</h3><p class="mu">A · National subject 2020: Surfrider<br>B · Niort Tech: Terminal, HTTP, Backend</p></div>
+  <div class="card"><h3>Technical</h3><p class="mu">One Node server, one SQLite database. Browser and curl share the same data. Demo conditions are labeled; no live measurements are claimed.</p></div>
+ </div>
+</div></section>
+<footer>SURFRIDER 2046 · Nuit de l'Info 2026</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==='class'?e.className=v:e.setAttribute(x,v);e.append(...k);return e};
+const api=async(p,o)=>{const r=await fetch('/api'+p,o),j=await r.json();if(!r.ok)throw new Error((j.errors||[j.error||'Error']).join(' · '));return j};
+const TEAM=[]; // add names here, e.g. ["Name — role"]
+let spots=[],chal=[];const sn=id=>(spots.find(s=>s.id===id)||{name:id}).name;
+$$('.o').forEach(e=>e.textContent=location.origin);
+(()=>{const i=new Image();i.onload=()=>$('#photo').style.setProperty('--hero',`url(${i.src})`)||($('#photo').style.backgroundImage=`url(${i.src})`);i.src='/img/hero.jpg'})();
+for(let i=0;i<14;i++){const d=el('span',{class:'dot'});d.style.cssText=`left:${(i*7+3)%100}%;bottom:-10px;animation-delay:${-i*.9}s;animation-duration:${9+i%5*2}s`;$('#dots').append(d)}
+// depth: background shifts as you descend
+addEventListener('scroll',()=>{const p=Math.min(1,scrollY/(innerHeight*4)),c=[[11,92,122],[2,11,20]].map(x=>x),m=c[0].map((v,i)=>Math.round(v+(c[1][i]-v)*p));document.body.style.setProperty('--bg',`rgb(${m})`)},{passive:true});
+const dests=[
+ {n:'Surf Command',h:'#surf',x:30,y:30,t:'The working app: spots, sessions, observations and impact.'},
+ {n:'Deep Terminal',h:'#terminal',x:72,y:28,t:'The same app as plain text over HTTP — reachable with curl.'},
+ {n:'Sunken Vault',h:'#vault',x:80,y:68,t:'Cyber escape mission in a flooded research vault.'},
+ {n:'Breaker Reef',h:'#reef',x:42,y:80,t:'Break the corrupted blocks and restore the reef.'},
+ {n:'Mission Control',h:'#mission',x:20,y:62,t:'Team, credits and technical information.'}];
+dests.forEach((d,i)=>{const b=el('button',{class:'blip',type:'button','aria-pressed':'false','aria-label':d.n,style:`left:${d.x}%;top:${d.y}%`},String(i+1));
+ b.onclick=()=>{$$('.blip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');$('#dest').replaceChildren(el('h3',{},d.n),el('p',{},d.t),el('a',{class:'btn',href:d.h},'Go there'))};
+ $('#blips').append(b);$('#dir').append(el('li',{},el('a',{href:d.h},d.n)))});
+TEAM.length?$('#team').replaceChildren(...TEAM.map(t=>el('div',{},t))):$('#team').textContent='Team members: add them to the TEAM list in public/index.html.';
+// forms
+function wire(f,path,ok){const m=f.querySelector('.msg'),b=f.querySelector('button');f.onsubmit=async e=>{e.preventDefault();b.disabled=true;m.className='msg';m.textContent='Sending…';
+ try{await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});m.className='msg ok';m.textContent=ok;load()}catch(x){m.className='msg err';m.textContent=x.message}b.disabled=false}}
+wire($('#fs'),'/sessions','Session saved — it is now visible in the terminal too.');wire($('#fr'),'/report','Observation sent. Thank you.');
+const W=(t,e)=>e.replaceChildren(...(t.length?t:[el('p',{class:'mu'},'Nothing yet.')]));
+async function load(){
+ const[sp,co,se,re,im,ch]=await Promise.all([api('/spots'),api('/conditions'),api('/sessions'),api('/report'),api('/impact'),api('/challenges')]);
+ spots=sp;chal=ch;
+ if(!$('#s-spot').options.length)sp.forEach(s=>{$('#s-spot').append(new Option(s.name,s.id));$('#r-spot').append(new Option(s.name,s.id))});
+ W(sp.map(s=>{const c=co[s.id];return el('div',{class:'card spot'},el('div',{class:'ph'}),el('h3',{},s.name),el('div',{class:'mu'},s.region+' · '+s.level),el('div',{style:'margin-top:.4rem'},`${c.wave_height_m} m · ${c.period_s}s · ${c.water_temp_c}°C `,el('span',{class:'demo'},'DEMO')))}),$('#spots'));
+ W([['Sessions',im.sessions],['Hours in water',im.hours_in_water],['Avg rating',im.avg_rating+'/5'],['Observations',im.reports],['Items counted',im.items_counted]].map(([l,v])=>el('div',{class:'card'},el('div',{class:'big'},String(v)),el('div',{class:'mu'},l))),$('#stats'));
+ W(se.slice(0,6).map(s=>el('div',{class:'row'},el('b',{},sn(s.spot_id)),` · ${s.minutes} min · ${s.rating}/5 · ${s.nickname} `,el('span',{class:'mu'},`(${s.via})`))),$('#ls'));
+ W(re.slice(0,6).map(r=>el('div',{class:'row'},el('b',{},sn(r.spot_id)),` · ${r.kind} · sev ${r.severity}/5 · ${r.items} items `,el('span',{class:'mu'},`(${r.via})`))),$('#lr'));
+ const v=ch.find(c=>c.id==='vault'),r=ch.find(c=>c.id==='reef');
+ $('#vaultcta').replaceChildren(v.url?el('a',{class:'btn',href:v.url,rel:'noopener'},'Enter the vault'):el('span',{class:'soon'},'COMING SOON'));
+ $('#reefcta').replaceChildren(r.url?el('a',{class:'btn',href:r.url,rel:'noopener'},'Launch the game'):el('span',{class:'soon'},'COMING SOON'));
+ $('#dir').querySelectorAll('.x').forEach(x=>x.remove());
+}
+load().catch(e=>$('#surf').append(el('p',{class:'err',role:'alert'},'Could not load data: '+e.message)));
+// terminal buttons: real requests, real text/plain output
+async function run(label,url,opt){const b=$$('.btns .btn');b.forEach(x=>x.disabled=true);$('#cmd').textContent='$ '+label;$('#out').textContent='…';
+ try{const r=await fetch(url,{...opt,headers:{Accept:'text/plain'}});$('#out').textContent=await r.text()}catch(e){$('#out').textContent='Request failed: '+e.message}b.forEach(x=>x.disabled=false);load().catch(()=>{})}
+$('#btn-station').onclick=()=>run('curl -sL '+location.origin,'/?format=text');
+$('#btn-record').onclick=()=>{const sp=(spots[0]&&spots.find(s=>s.id==='monastir'))?'Monastir':(spots[0]||{name:'Hossegor'}).name;
+ run(`curl -d "spot=${sp}&duration=60&nickname=web" ${location.origin}/sessions`,'/sessions?format=text',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`spot=${sp}&duration=60&nickname=web`})};
+$('#btn-list').onclick=()=>run('curl -sL '+location.origin+'/sessions','/sessions?format=text');
+// vault door + reef preview
+$('#door').onclick=e=>e.currentTarget.classList.toggle('open');
+const bl=$('#blocks');for(let i=0;i<24;i++)bl.append(el('b'));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let t=0;setInterval(()=>{const b=bl.children;if(t%30===0)[...b].forEach(x=>x.classList.remove('gone'));b[(t*5)%24]?.classList.add('gone');$('#ball').style.setProperty('--bx',Math.sin(t/3)*40+'%');t++},600)}
+// deep link by path (/spots, /sessions … are the same page in a browser)
+const map={'/surf':'#surf','/spots':'#surf','/sessions':'#surf','/report':'#surf','/impact':'#surf','/challenges':'#vault','/help':'#terminal'};
+if(map[location.pathname])setTimeout(()=>$(map[location.pathname])?.scrollIntoView(),400);
+</script></body></html>

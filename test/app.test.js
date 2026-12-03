@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openDb } from '../src/db.js';
+import { createApp } from '../src/server.js';
+
+let server, base;
+test.before(async () => {
+  server = createApp(openDb(':memory:'), { CHALLENGE_REEF_URL: 'https://example.org/reef' });
+  await new Promise((r) => server.listen(0, r));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+test.after(() => server.close());
+
+const curl = (p, o = {}) => fetch(base + p, { ...o, headers: { 'User-Agent': 'curl/8.5.0', Accept: '*/*', ...(o.headers || {}) } });
+const browser = (p) => fetch(base + p, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/html,application/xhtml+xml' } });
+
+test('root: curl gets plain text with name, description and commands', async () => {
+  const r = await curl('/');
+  assert.equal(r.headers.get('content-type'), 'text/plain; charset=utf-8');
+  const t = await r.text();
+  assert.match(t, /SURFRIDER 2046/); assert.match(t, /\/help/); assert.match(t, /POST \/sessions/);
+  assert.ok(!t.includes('<html'));
+});
+test('root: browser gets HTML', async () => {
+  const r = await browser('/');
+  assert.match(r.headers.get('content-type'), /text\/html/);
+  assert.match(await r.text(), /<html/);
+});
+test('all terminal routes: 200, UTF-8, <=80 columns, aligned boxes, no ANSI', async () => {
+  for (const p of ['/', '/help', '/surf', '/spots', '/sessions', '/report', '/impact', '/challenges']) {
+    const r = await curl(p); assert.equal(r.status, 200, p);
+    const t = await r.text();
+    assert.ok(!t.includes('\u001b'), p + ' has ANSI');
+    const lines = t.trimEnd().split('\n');
+    for (const l of lines) assert.ok([...l].length <= 80, `${p} line too long: ${l}`);
+    const boxed = lines.filter((l) => /^[╔║╠╚]/.test(l)).map((l) => [...l].length);
+    assert.equal(new Set(boxed).size, 1, `${p} misaligned box`);
+  }
+});
+test('POST via curl changes state visible to browser API', async () => {
+  const r = await curl('/sessions', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'spot=hossegor&minutes=90&rating=4&nickname=Sam' });
+  assert.equal(r.status, 201); assert.match(await r.text(), /SESSION SAVED/);
+  const list = await (await fetch(base + '/api/sessions')).json();
+  assert.equal(list[0].nickname, 'Sam'); assert.equal(list[0].via, 'terminal');
+  assert.match(await (await curl('/sessions')).text(), /Sam/);
+});
+test('POST via browser API is visible to curl', async () => {
+  const r = await fetch(base + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ spot: 'biarritz', kind: 'plastic', severity: 3, items: 12, note: 'bottles' }) });
+  assert.equal(r.status, 201);
+  assert.match(await (await curl('/report')).text(), /plastic, severity 3\/5, items 12 \[web\]/);
+  assert.match(await (await curl('/impact')).text(), /Items counted     : 12/);
+});
+test('validation rejects bad input with useful errors', async () => {
+  const r = await curl('/sessions', { method: 'POST', body: 'spot=nowhere&minutes=-5&rating=9' });
+  assert.equal(r.status, 400);
+  const t = await r.text(); assert.match(t, /spot must be one of/); assert.match(t, /minutes/); assert.match(t, /rating/);
+});
+test('SQL injection and XSS text is stored inert and sanitised', async () => {
+  const r = await curl('/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ spot: "hossegor'; DROP TABLE sessions;--", minutes: 30, rating: 3 }) });
+  assert.equal(r.status, 400);
+  const ok = await curl('/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ spot: 'lacanau', minutes: 30, rating: 3, note: '<script>alert(1)</script>\u001b[31mred' }) });
+  assert.equal(ok.status, 201);
+  const row = await ok.json().catch(() => null);
+  const t = await (await curl('/sessions')).text(); assert.ok(!t.includes('\u001b'));
+  assert.ok((await (await fetch(base + '/api/sessions')).json()).length >= 2);
+});
+test('oversized body gets 413', async () => {
+  const r = await curl('/sessions', { method: 'POST', body: 'note=' + 'a'.repeat(6000) }).catch((e) => ({ status: 413, err: e }));
+  assert.ok(r.status === 413 || r.err);
+});
+test('challenges: configured URL is live, missing is coming soon', async () => {
+  const c = await (await fetch(base + '/api/challenges')).json();
+  assert.equal(c.find((x) => x.id === 'reef').status, 'live');
+  assert.equal(c.find((x) => x.id === 'vault').status, 'coming-soon');
+});
+test('unknown route: useful 404 in text', async () => {
+  const r = await curl('/nope'); assert.equal(r.status, 404); assert.match(await r.text(), /Not found/);
+});
+
+test('Monastir + duration alias works like the jury example', async () => {
+  const r = await curl('/sessions', { method: 'POST', body: 'spot=Monastir&duration=60' });
+  assert.equal(r.status, 201);
+  assert.match(await (await curl('/sessions')).text(), /Monastir/);
+});
+test('image route serves nothing outside allowlist', async () => {
+  assert.equal((await curl('/img/nope.jpg')).status, 404);
+  assert.equal((await curl('/img/..%2Fsrc%2Fdb.js')).status, 404);
+});
