@@ -100,6 +100,17 @@ test('image route serves nothing outside allowlist', async () => {
   assert.equal((await curl('/img/nope.jpg')).status, 404);
   assert.equal((await curl('/img/..%2Fsrc%2Fdb.js')).status, 404);
 });
+test('favicon assets are served and linked from the page head', async () => {
+  const svg = await fetch(base + '/img/favicon.svg');
+  assert.equal(svg.status, 200);
+  assert.match(svg.headers.get('content-type'), /image\/svg\+xml/);
+  const png = await fetch(base + '/img/favicon-64.png');
+  assert.equal(png.status, 200);
+  assert.equal(png.headers.get('content-type'), 'image/png');
+  const html = await (await fetch(base + '/', { headers: { 'user-agent': 'Mozilla/5.0', accept: 'text/html' } })).text();
+  assert.match(html, /rel="icon"[^>]*favicon\.svg/);
+  assert.match(html, /apple-touch-icon/);
+});
 test('saved file page (Origin: null) may use the API; other origins may not', async () => {
   const pre = await fetch(base + '/api/sessions', { method: 'OPTIONS', headers: { Origin: 'null', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } });
   assert.equal(pre.status, 204);
