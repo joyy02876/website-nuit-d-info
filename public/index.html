@@ -86,7 +86,6 @@ dialog::backdrop{background:rgba(2,11,20,.72)}
 .term .bar .clr{margin-left:auto;background:none;border:0;color:var(--mu);font:600 .7rem var(--mono);letter-spacing:.1em;cursor:pointer;padding:.1rem .3rem}
 .term .bar .clr:hover{color:var(--cy)}
 .term pre{margin:0;padding:.9rem 1rem;min-height:13rem;max-height:26rem;overflow:auto;font:12.5px/1.32 var(--mono);color:#b8f5ee;white-space:pre;tab-size:2}
-.btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.1rem 0}#terminal{scroll-margin-top:4.5rem}
 .tcaps{margin:.2rem 0 1.2rem;font-size:.78rem;color:var(--mu)}
 .cmd code:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .small{font-size:.8rem;margin:.4rem 0 0}
@@ -103,7 +102,6 @@ dialog::backdrop{background:rgba(2,11,20,.72)}
 footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;background:var(--d0)}
 </style></head>
 <body>
-<div class="alert" id="filewarn" role="status" hidden style="margin:0;border-radius:0;border-width:0 0 1px;text-align:center"></div>
 <header class="top"><b>SURFRIDER 2046</b><nav aria-label="Main"><a href="#sonar">Radar</a><a href="#surf">Surf Command</a><a href="#vault">Sunken Vault</a><a href="#reef">Breaker Reef</a><a href="#mission">Mission Control</a><button class="termbtn" id="termbtn" type="button" aria-haspopup="dialog" aria-label="Terminal access (curl)" title="Terminal access — press the ` key">›_</button></nav></header>
 
 <section class="hero" id="top">
@@ -174,20 +172,7 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
  <div class="cols" style="margin-top:1.2rem"><div class="card"><h3>Recent sessions</h3><div id="ls"></div></div><div class="card"><h3>Recent observations</h3><div id="lr"></div></div></div>
 </div></section>
 
-<section id="terminal" style="background:#020b14;--prev:#031220"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V24C1200 62 1000 2 720 30S240 58 0 24Z"/></svg><div class="in">
- <div class="eyebrow">DEEP TERMINAL · PLAIN TEXT OVER HTTP</div><h2>The same station, in plain text.</h2>
- <p class="mu">These buttons send the real HTTP requests a terminal would and print exactly what <code>curl</code> receives: <code>text/plain</code>, 72 columns, no colour codes. GET only reads; the POST writes one demo row to the shared database.</p>
- <div class="btns">
-  <button class="btn run-in" type="button" data-method="GET" data-path="/" data-label="curl -sL {O}">1 · Show the station</button>
-  <button class="btn alt run-in" type="button" data-method="POST" data-path="/sessions" data-body="spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=web" data-label='curl -d "spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=web" {O}/sessions'>2 · Record a session</button>
-  <button class="btn alt run-in" type="button" data-method="GET" data-path="/sessions" data-label="curl -sL {O}/sessions">3 · Read it back</button>
-  <button class="btn alt" type="button" id="openall">All 12 commands ›</button>
- </div>
- <div class="term"><div class="bar"><i></i><i></i><i></i><span id="istatus">ready · text/plain · 72 cols</span><button class="clr" id="iclear" type="button">CLEAR</button></div><pre id="iout" aria-live="polite" tabindex="0">Press a button above — or open the full list of 12 commands.</pre></div>
- <p class="mu small">Every screen, field and error code is documented at <code>/help</code>, readable from any terminal with <code>curl -sL /help</code>. On a phone, swipe the black panel sideways to see all 72 columns.</p>
-</div></section>
-
-<section id="vault" style="background:var(--d0);--prev:#020b14"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V20C1150 60 950 0 720 30S250 60 0 26Z"/></svg><div class="in">
+<section id="vault" style="background:var(--d0);--prev:#031220"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V20C1150 60 950 0 720 30S250 60 0 26Z"/></svg><div class="in">
  <div class="eyebrow">DESTINATION · CYBER ESCAPE</div><h2>The Sunken Vault</h2>
  <div class="vault"><div>
   <div class="alert">⚠ STATION ALERT — vault security system corrupted. Access codes unreadable.</div>
@@ -211,7 +196,7 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
   <div class="card"><h3>Technical</h3><p class="mu">One Node server, one SQLite database. The website and the terminal interface share the same data. Demo conditions are labeled; no live measurements are claimed.</p></div>
  </div>
 </div></section>
-<footer>SURFRIDER 2046 · Nuit de l'Info 2026 · <a href="#terminal" id="footterm">terminal access</a></footer>
+<footer>SURFRIDER 2046 · Nuit de l'Info 2026</footer>
 
 <dialog id="termdlg" aria-labelledby="termtitle"><div class="dlg">
  <div class="dlghead"><span class="eyebrow">DEEP TERMINAL · PLAIN TEXT OVER HTTP</span><button class="btn alt sm x" id="termclose" type="button">Close ✕</button></div>
@@ -261,19 +246,19 @@ for(let i=0;i<12;i++){const d=el('span',{class:'dot'});d.style.cssText=`left:${(
 // terminal drawer: secondary, opened from the header, the footer, the radar or the ` key
 const dlg=$('#termdlg');
 function openTerm(){if(!dlg.open)dlg.showModal()}
-dlg.addEventListener('close',()=>{if(location.hash==='#console')history.replaceState(null,'',location.pathname+location.search);$('#termbtn').focus()});
+dlg.addEventListener('close',()=>{if(location.hash==='#terminal')history.replaceState(null,'',location.pathname+location.search);$('#termbtn').focus()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#termclose').onclick=()=>dlg.close();
 $('#termbtn').onclick=openTerm;
 addEventListener('keydown',e=>{if(e.key==='`'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();dlg.open?dlg.close():openTerm()}});
-addEventListener('hashchange',()=>{if(location.hash==='#console')openTerm()});
-if(location.hash==='#console'||location.pathname==='/help')setTimeout(openTerm,400);
+addEventListener('hashchange',()=>{if(location.hash==='#terminal')openTerm()});
+if(location.hash==='#terminal'||location.pathname==='/help')setTimeout(openTerm,400);
 
-const tStatus=$('#tstatus'),tOut=$('#tout'),iStatus=$('#istatus'),iOut=$('#iout');let tRunning=false;
+const tStatus=$('#tstatus'),tOut=$('#tout');let tRunning=false;
 async function send(method,path,body,label,status,out){
  if(tRunning)return;
  tRunning=true;
- const all=$$('.run,.run-in');all.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true')});
+ const all=$$('.run');all.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true')});
  status.textContent=`${method} ${path} · sending…`;
  out.textContent='$ '+label+'\n\n…';
  out.closest('.term').scrollIntoView({block:'center',behavior:'smooth'});
@@ -302,13 +287,8 @@ $$('.cmd').forEach(c=>{
   code.onclick=fire;code.onkeydown=fire;
  }
 });
-$$('.run-in').forEach(b=>b.onclick=()=>send(b.dataset.method,b.dataset.path,b.dataset.body,b.dataset.label.replaceAll('{O}',ORIGIN),iStatus,iOut));
-$('#iclear').onclick=()=>{iStatus.textContent='ready · text/plain · 72 cols';iOut.textContent=''};
-$('#openall').onclick=openTerm;
 
 if(!SERVED){
- const w=$('#filewarn');w.hidden=false;
- w.append('LOCAL FILE PREVIEW · requests go to the live station at ',el('a',{href:ORIGIN},ORIGIN),' — same database. Open that address for the full experience.');
  const t=$('#filetip');t.hidden=false;
  t.append('This page was opened from a file, so Run and the forms send their requests to ',el('code',{},ORIGIN),' instead of a local server.');
  $$('a[href$="?format=text"]').forEach(a=>a.href=ORIGIN+a.getAttribute('href'));
@@ -317,7 +297,7 @@ if(!SERVED){
 // radar
 const dests=[
  {n:'Surf Command',h:'#surf',x:30,y:30,t:'The working app: spots, sessions, observations and impact.'},
- {n:'Deep Terminal',h:'#terminal',x:72,y:28,t:'The same station as plain text over HTTP, reachable with curl from your own terminal.'},
+ {n:'Deep Terminal',h:'#terminal',x:72,y:28,t:'The same station as plain text over HTTP, reachable with curl from your own terminal.',term:1},
  {n:'Sunken Vault',h:'#vault',x:80,y:68,t:'Cyber escape mission in a flooded research vault.'},
  {n:'Breaker Reef',h:'#reef',x:42,y:80,t:'Break the corrupted blocks and restore the reef.'},
  {n:'Mission Control',h:'#mission',x:20,y:62,t:'Team, credits and technical information.'}];
