@@ -37,4 +37,4 @@ PORT, DB_PATH, CHALLENGE_VAULT_URL, CHALLENGE_REEF_URL
 Challenge links: SUNKEN_VAULT_URL, BREAKER_REEF_URL (old CHALLENGE_*_URL names still work).
 Hero photo: put a file at public/img/hero.jpg (optional; the SVG ocean shows without it).
 Team names: edit the TEAM list near the top of the script in public/index.html.
-Terminal buttons: ids btn-station, btn-record, btn-list in public/index.html.
+Terminal drawer: the `›_` header button (or the backtick key, or #terminal) lists copyable curl commands for the real routes.

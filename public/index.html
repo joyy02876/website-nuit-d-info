@@ -2,83 +2,126 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SURFRIDER 2046 — The Ocean Is Your Interface</title>
-<meta name="description" content="Track surf sessions, report what you see in the ocean, and reach the same app from curl.">
+<meta name="description" content="Explore surf spots, track your sessions and report what you see in the ocean. Nuit de l'Info 2026.">
 <style>
-:root{--d0:#020b14;--d1:#04182a;--d2:#07304a;--d3:#0b5c7a;--cy:#2be4d6;--bl:#3b9cff;--tx:#eaf7fa;--mu:#8fb6c4;--ln:#12405c;--warn:#ffcf5c;--bad:#ff8080;--ser:"Iowan Old Style","Palatino Linotype",Georgia,serif;--ui:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root{--d0:#020b14;--d1:#04182a;--d2:#07304a;--d3:#0b5c7a;--cy:#2be4d6;--bl:#3b9cff;--tx:#eaf7fa;--mu:#8fb6c4;--ln:#12405c;--warn:#ffcf5c;--bad:#ff8c8c;--sun:#ffb454;--ser:"Iowan Old Style","Palatino Linotype",Georgia,serif;--ui:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;color:var(--tx);font:16px/1.6 var(--ui);background:var(--bg,#0b5c7a);transition:background .4s}
+body{margin:0;color:var(--tx);font:16px/1.6 var(--ui);background:var(--d0)}
 a{color:var(--cy)}:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
-.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:.8rem clamp(1rem,4vw,2.5rem);background:linear-gradient(rgba(2,11,20,.7),transparent)}
-.top b{letter-spacing:.2em;font:700 .95rem var(--ser)}
-.top nav{display:flex;gap:.2rem;flex-wrap:wrap}.top nav a{color:var(--tx);text-decoration:none;padding:.3rem .7rem;border-radius:99px;font-size:.88rem;opacity:.8}.top nav a:hover{background:rgba(255,255,255,.12);opacity:1}
-@media(max-width:700px){.top nav a:nth-child(n+4){display:none}}
-section{position:relative;padding:6rem clamp(1.2rem,6vw,5rem);max-width:1100px;margin:0 auto}
-.full{min-height:100vh;max-width:none;display:grid;place-items:center;text-align:center;overflow:hidden;background:linear-gradient(#0b5c7a,#07304a 70%,#04182a);isolation:isolate}
-.photo{position:absolute;inset:0;z-index:-2;background:var(--hero,none) center/cover;opacity:.55}
-.full svg.waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:42%;z-index:-1}
-.w1{animation:drift 14s ease-in-out infinite alternate}.w2{animation:drift 10s ease-in-out infinite alternate-reverse}
-@keyframes drift{to{transform:translateX(-6%)}}
-.dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cy);opacity:.35;animation:rise 12s linear infinite;z-index:-1}
-@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-110vh);opacity:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-.eyebrow{letter-spacing:.35em;font-size:.78rem;color:var(--cy)}
-h1{font:700 clamp(2.6rem,10vw,6.5rem)/1 var(--ser);letter-spacing:.06em;margin:.3em 0 .1em;text-shadow:0 4px 40px rgba(0,0,0,.5)}
-.tag{letter-spacing:.3em;font-size:clamp(.8rem,2.4vw,1.1rem)}
-.lead{max-width:34rem;margin:1.5rem auto 2rem;color:#cfe7ee}
-h2{font:700 clamp(1.7rem,4vw,2.6rem)/1.15 var(--ser);margin:.2em 0 .5em}
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem clamp(1rem,4vw,2.5rem);background:linear-gradient(rgba(2,11,20,.88),rgba(2,11,20,0))}
+.top b{letter-spacing:.22em;font:700 .95rem var(--ser);white-space:nowrap}
+.top nav{display:flex;gap:.2rem;flex-wrap:wrap;align-items:center}.top nav a{color:var(--tx);text-decoration:none;padding:.3rem .7rem;border-radius:99px;font-size:.88rem;opacity:.82}.top nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+.termbtn{font:600 .85rem var(--mono);color:var(--mu);background:transparent;border:1px solid var(--ln);border-radius:8px;padding:.25rem .6rem;cursor:pointer;margin-left:.4rem}.termbtn:hover{color:var(--cy);border-color:var(--cy)}
+@media(max-width:820px){.top nav a:nth-child(n+3){display:none}}
+section{position:relative;padding:6.5rem clamp(1.2rem,6vw,5rem) 5rem}
+section>div.in{max-width:1100px;margin:auto}
+.edge{position:absolute;left:0;top:-1px;width:100%;height:46px;fill:var(--prev,var(--d0));pointer-events:none}
 .mu{color:var(--mu)}
+.eyebrow{letter-spacing:.32em;font-size:.76rem;color:var(--cy);font-weight:600}
+h1{font:700 clamp(2.6rem,8.5vw,6rem)/1 var(--ser);letter-spacing:.07em;margin:.3em 0 .12em;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+.tag{letter-spacing:.3em;font-size:clamp(.78rem,2vw,1rem);color:var(--sun);font-weight:600}
+h2{font:700 clamp(1.7rem,4vw,2.6rem)/1.15 var(--ser);margin:.2em 0 .5em}
+h2::after{content:"";display:block;width:84px;height:10px;margin-top:.4rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10'%3E%3Cpath d='M0 5q7-8 14 0t14 0' fill='none' stroke='%23ffb454' stroke-width='2.2'/%3E%3C/svg%3E") repeat-x}
 .btn{display:inline-block;border:0;cursor:pointer;background:var(--cy);color:var(--d0);font:700 1rem var(--ui);padding:.8rem 1.6rem;border-radius:99px;text-decoration:none}
 .btn:hover{background:#6ff3e8}.btn.alt{background:transparent;color:var(--tx);border:1.5px solid var(--cy)}.btn.alt:hover{background:rgba(43,228,214,.15)}
-.btn[disabled]{opacity:.6;cursor:wait}
+.btn.sm{padding:.3rem .9rem;font-size:.82rem}.btn[disabled]{opacity:.6;cursor:wait}
 .soon{display:inline-block;border:1px solid var(--warn);color:var(--warn);border-radius:99px;padding:.6rem 1.3rem;font-weight:700;letter-spacing:.1em}
-.demo{background:#3a2f0a;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:.1rem .5rem;font-size:.72rem;vertical-align:middle}
+.demo{background:#3a2f0a;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:.05rem .45rem;font-size:.7rem;vertical-align:middle}
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:center;overflow:hidden;isolation:isolate;padding:7rem clamp(1.2rem,6vw,5rem) 9rem;background:linear-gradient(#020b14 0%,#04182a 45%,#07304a 80%,#0b5c7a)}
+.photo{position:absolute;inset:0;z-index:-3;background:center/cover;opacity:.5}
+.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(2,11,20,.92) 0,rgba(2,11,20,.6) 42%,rgba(2,11,20,0) 72%)}
+.hero-in{max-width:640px;position:relative}
+.lead{max-width:30rem;margin:1.4rem 0 2rem;color:#cfe7ee;font-size:1.08rem}
+.pulse{position:absolute;left:clamp(1.2rem,6vw,5rem);bottom:5.5rem;font:.78rem var(--mono);color:var(--mu);letter-spacing:.08em}.pulse i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);margin-right:.5rem;animation:ping 2.4s ease-out infinite}
+.dot{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--cy);opacity:.3;animation:rise 12s linear infinite;z-index:-1}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-110vh);opacity:0}}
+.spray{animation:float 5s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+/* radar */
 .sonarwrap{display:grid;gap:2rem;align-items:center}@media(min-width:850px){.sonarwrap{grid-template-columns:1fr 1fr}}
 .sonar{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:auto}.sonar svg{width:100%;height:100%}
 .sweep{transform-origin:50% 50%;animation:spin 7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .blip{position:absolute;transform:translate(-50%,-50%);width:2.6rem;height:2.6rem;border-radius:50%;border:2px solid var(--cy);background:var(--d1);cursor:pointer;display:grid;place-items:center;color:var(--cy);font-weight:700;padding:0}
 .blip::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid var(--cy);opacity:.5;animation:ping 2.4s ease-out infinite}@keyframes ping{to{transform:scale(1.5);opacity:0}}
 .blip[aria-pressed=true],.blip:hover{background:var(--cy);color:var(--d0)}
-.dest{border-left:3px solid var(--cy);padding:.4rem 1.2rem;min-height:11rem}
+.lbl{position:absolute;left:calc(100% + .55rem);white-space:nowrap;font:600 .66rem var(--ui);letter-spacing:.12em;color:var(--mu);pointer-events:none}.lbl.l{left:auto;right:calc(100% + .55rem)}
+.dest{border-left:3px solid var(--sun);padding:.4rem 1.2rem;min-height:11rem}
 .dest h3{font:700 1.6rem var(--ser);margin:.1em 0}
-.dir{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem;padding:0;list-style:none}.dir a{font-size:.88rem}
-.bg1{background:linear-gradient(#04182a,#031220)}.bg2{background:#031220}
+.dir{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;margin-top:1.2rem;padding:0;list-style:none}.dir a{font-size:.88rem}
+/* surf command */
 .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .card{background:rgba(7,48,74,.55);border:1px solid var(--ln);border-radius:14px;padding:1.1rem}
 .card h3{margin:0 0 .3rem;font:700 1.15rem var(--ser)}.big{font:700 2.6rem var(--ser);color:var(--cy);line-height:1}
-.spot img,.spot .ph{display:block;width:100%;height:92px;border-radius:8px;margin-bottom:.6rem;background:linear-gradient(135deg,var(--d3),var(--d2));object-fit:cover}
-form.card{max-width:520px}label{display:block;margin:.7rem 0 .2rem;font-size:.88rem;color:var(--mu)}
+.spot{padding:.6rem .6rem 1rem}.spot h3,.spot>div:not(.ph){padding:0 .5rem}
+.spot .ph{height:128px;border-radius:9px;margin-bottom:.7rem;background:var(--d2);position:relative;overflow:hidden}
+.spot .ph svg,.spot .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.spot .ph svg{filter:saturate(.7) brightness(.72) contrast(1.05)}
+.spot .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(2,11,20,.75))}
+.spot .ph .tag2{position:absolute;z-index:1;left:9px;bottom:7px;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:#cfe7ee}
+.meter{height:5px;border-radius:9px;background:var(--ln);margin:.55rem 0}.meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cy),var(--sun))}
+.ticker{overflow:hidden;white-space:nowrap;border-block:1px solid var(--ln);color:var(--mu);padding:.45rem 0;margin:1.2rem 0;font:.76rem var(--mono);letter-spacing:.06em}
+.tk{display:inline-block;animation:tick 55s linear infinite}@keyframes tick{to{transform:translateX(-50%)}}
+form.card{max-width:540px}label{display:block;margin:.7rem 0 .2rem;font-size:.88rem;color:var(--mu)}
 input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--d0);border:1px solid var(--ln);border-radius:9px;padding:.6rem}
 .msg{min-height:1.5em;margin-top:.7rem}.ok{color:var(--cy)}.err{color:var(--bad)}
 .cols{display:grid;gap:1.2rem}@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}}
 .row{border-top:1px solid var(--ln);padding:.55rem 0}.row:first-child{border:0}
-.term{background:#010609;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
-.term .bar{display:flex;gap:.4rem;align-items:center;padding:.5rem .8rem;background:var(--d1);font:.8rem var(--mono);color:var(--mu)}.term .bar i{width:10px;height:10px;border-radius:50%;background:#2a4a5e}
-.term pre{margin:0;padding:1rem;min-height:21rem;max-height:30rem;overflow:auto;font:13px/1.25 var(--mono);color:#b8f5ee;white-space:pre}
-.btns{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}
+.via{font-size:.7rem;border:1px solid var(--ln);border-radius:6px;padding:.02rem .4rem;margin-left:.4rem;color:var(--mu);font-family:var(--mono)}.via.terminal{color:var(--cy);border-color:var(--cy)}
+/* terminal drawer (secondary, opened from the header) */
+dialog{position:fixed;inset:0 0 0 auto;margin:0;height:100%;max-height:none;width:min(620px,100%);max-width:none;background:var(--d1);color:var(--tx);border:0;border-left:1px solid var(--ln);padding:0;overflow:auto}
+dialog::backdrop{background:rgba(2,11,20,.72)}
+.dlg{padding:1.6rem clamp(1.1rem,3vw,2rem) 2.5rem}.dlg h2{margin-top:.1em}
+.dlg .x{position:absolute;top:1rem;right:1rem}
+.cmd{display:flex;gap:.6rem;align-items:center;background:#010609;border-radius:10px;padding:.5rem .5rem .5rem .9rem;margin:.5rem 0;border:1px solid var(--ln)}
+.cmd code{flex:1;overflow-x:auto;white-space:nowrap;font:12.5px var(--mono);color:#b8f5ee}.cmd code::before{content:"$ ";color:var(--sun)}
+.step{margin:1.3rem 0 .2rem;font-weight:700;font-size:.95rem}
+.tip{border-left:3px solid var(--sun);padding:.5rem 1rem;margin:1rem 0;font-size:.9rem;color:var(--mu)}.tip code{font-family:var(--mono);color:var(--tx)}
 .vault,.reef{border-radius:18px;padding:clamp(1.2rem,4vw,2.5rem);border:1px solid var(--ln);display:grid;gap:1.5rem;align-items:center}@media(min-width:800px){.vault,.reef{grid-template-columns:1fr 1fr}}
 .vault{background:radial-gradient(circle at 70% 40%,#10324a,#020b14)}.reef{background:linear-gradient(#0c6d85,#073a52)}
 .door{width:100%;max-width:300px;margin:auto;cursor:pointer;background:none;border:0;padding:0}.door svg{width:100%}
 .door .lock{transition:transform .5s}.door.open .lock{transform:translateY(-14px) rotate(-18deg)}.door.open .gap{opacity:1}.gap{opacity:0;transition:opacity .5s}
-.blocks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:320px;margin:auto}.blocks b{height:20px;border-radius:4px;background:#ff9f5a;transition:opacity .3s,transform .3s}.blocks b:nth-child(3n){background:#ffd166}.blocks b:nth-child(4n){background:#ef6f6c}.blocks b.gone{opacity:.08;transform:scale(.7)}
+.blocks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:320px;margin:auto}.blocks b{height:20px;border-radius:4px;background:#ff9f5a;transition:opacity .3s,transform .3s}.blocks b:nth-child(3n){background:#ffd166}.blocks b:nth-child(4n){background:#ef6f6c}.blocks b.gone{opacity:.12;transform:scale(.7)}
 .ball{width:14px;height:14px;border-radius:50%;background:#fff;margin:14px auto 0;position:relative;left:var(--bx,0)}
 .alert{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:.5rem 1rem;margin:1rem 0;font-size:.9rem}
-footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem}
+footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;background:var(--d0)}
 </style></head>
 <body>
-<header class="top"><b>SURFRIDER 2046</b><nav aria-label="Main"><a href="#sonar">Sonar</a><a href="#surf">Surf Command</a><a href="#terminal">Deep Terminal</a><a href="#vault">Sunken Vault</a><a href="#reef">Breaker Reef</a><a href="#mission">Mission Control</a></nav></header>
+<header class="top"><b>SURFRIDER 2046</b><nav aria-label="Main"><a href="#sonar">Radar</a><a href="#surf">Surf Command</a><a href="#vault">Sunken Vault</a><a href="#reef">Breaker Reef</a><a href="#mission">Mission Control</a><button class="termbtn" id="termbtn" type="button" aria-haspopup="dialog" aria-label="Terminal access (curl)" title="Terminal access — press the ` key">›_</button></nav></header>
 
-<section class="full" id="top">
+<section class="hero" id="top">
  <div class="photo" id="photo"></div>
  <div id="dots" aria-hidden="true"></div>
- <div><div class="eyebrow">NUIT DE L'INFO 2026 · 20TH EDITION</div>
- <h1>SURFRIDER 2046</h1><div class="tag">THE OCEAN IS YOUR INTERFACE.</div>
- <p class="lead">Explore the ocean. Understand your environment. Track your journey. Help protect what connects us all.</p>
- <a class="btn" href="#sonar">Begin the descent</a></div>
- <svg class="waves" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 120C200 60 400 190 640 120S1040 60 1240 130 1500 90 1600 120V300H0Z" fill="#07304a" opacity=".6"/><path class="w2" d="M0 170C220 120 420 230 700 170S1100 120 1300 180 1500 150 1600 170V300H0Z" fill="#04182a"/></svg>
+ <svg class="scene" viewBox="0 160 1440 640" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <defs>
+   <radialGradient id="glow" cx="1110" cy="420" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb454" stop-opacity=".8"/><stop offset=".3" stop-color="#ff7a3d" stop-opacity=".3"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient>
+   <linearGradient id="sea" x1="0" y1="450" x2="0" y2="800" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0b5c7a"/><stop offset="1" stop-color="#04182a"/></linearGradient>
+   <linearGradient id="face" x1="0" y1="250" x2="0" y2="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5fe9de"/><stop offset=".28" stop-color="#139bb0"/><stop offset="1" stop-color="#06364f"/></linearGradient>
+  </defs>
+  <rect x="0" y="160" width="1440" height="640" fill="url(#glow)"/>
+  <circle cx="1110" cy="420" r="62" fill="#ffd08a"/>
+  <rect x="0" y="452" width="1440" height="348" fill="url(#sea)"/>
+  <path d="M0 470C160 462 300 478 460 468S760 462 900 470 1200 474 1440 468V800H0Z" fill="#0b5c7a" opacity=".5"/>
+  <path d="M0 478C200 478 420 474 600 470C760 466 860 380 930 318C975 278 1020 252 1068 252C1130 252 1180 292 1182 346C1150 318 1098 318 1066 346C1028 380 1028 432 1068 462C1100 484 1160 486 1230 480L1440 484V800H0Z" fill="url(#face)"/>
+  <g fill="none" stroke="#8ff3ee" stroke-linecap="round"><path d="M640 482C760 470 840 420 900 372" opacity=".16" stroke-width="2"/><path d="M720 490C820 478 900 430 960 380" opacity=".14" stroke-width="2"/><path d="M820 500C900 480 960 450 1010 410" opacity=".12" stroke-width="2"/></g>
+  <path d="M930 318C975 278 1020 252 1068 252C1130 252 1180 292 1182 346" fill="none" stroke="#eaffff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+  <path d="M1182 346C1150 318 1098 318 1066 346C1028 380 1028 432 1068 462" fill="none" stroke="#8ff3ee" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <g fill="#eaffff"><circle class="spray" cx="1196" cy="330" r="3" opacity=".8"/><circle class="spray" cx="1210" cy="312" r="2" opacity=".7"/><circle class="spray" cx="1186" cy="306" r="2.4" opacity=".6"/><circle class="spray" cx="1224" cy="338" r="1.8" opacity=".6"/></g>
+  <g fill="none" stroke="#020b14" stroke-linecap="round" stroke-linejoin="round"><path d="M1085 476L1080 458L1102 436" stroke-width="7"/><path d="M1124 470L1130 452L1102 436" stroke-width="7"/><path d="M1102 436L1116 410" stroke-width="10"/><path d="M1116 410L1134 420L1148 438" stroke-width="5"/><path d="M1116 410L1098 416L1086 430" stroke-width="5"/></g>
+  <circle cx="1122" cy="399" r="6.5" fill="#020b14"/><path d="M1060 479C1090 488 1130 482 1156 466C1128 472 1090 474 1060 479Z" fill="#020b14" stroke="#020b14" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M0 560C240 532 480 590 760 556S1200 540 1440 566V800H0Z" fill="#07304a" opacity=".92"/>
+  <path d="M0 650C300 620 620 690 900 650S1300 640 1440 660V800H0Z" fill="#031220"/>
+ </svg>
+ <div class="hero-in"><div class="eyebrow">NUIT DE L'INFO 2026 · 20TH EDITION</div>
+  <h1>SURFRIDER 2046</h1><div class="tag">THE OCEAN IS YOUR INTERFACE.</div>
+  <p class="lead">Explore the ocean. Understand your environment. Track your journey. Help protect what connects us all.</p>
+  <a class="btn" href="#sonar">Paddle out</a> <a class="btn alt" href="#surf">Check the swell</a></div>
+ <div class="pulse" id="pulse" aria-live="polite"></div>
 </section>
 
-<section id="sonar" class="bg1" style="max-width:none"><div style="max-width:1100px;margin:auto">
- <div class="eyebrow">SONAR</div><h2>Five signals on the radar.</h2>
+<section id="sonar" style="background:var(--d1);--prev:var(--d1)"><div class="in">
+ <div class="eyebrow">SURF RADAR</div><h2>Five signals on the radar.</h2>
  <div class="sonarwrap">
   <div class="sonar"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#12405c"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="32"/><path d="M4 100h192M100 4v192"/></g><g class="sweep"><path d="M100 100V4A96 96 0 0 1 168 32Z" fill="#2be4d6" opacity=".22"/></g></svg><div id="blips"></div></div>
   <div class="dest" id="dest" aria-live="polite"><h3>Select a signal</h3><p class="mu">Tap a point on the radar to reveal where it leads.</p></div>
@@ -86,10 +129,11 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem}
  <ul class="dir" id="dir"><li class="mu">All destinations:</li></ul>
 </div></section>
 
-<section id="surf" class="bg2" style="max-width:none"><div style="max-width:1100px;margin:auto">
+<section id="surf" style="background:#031220;--prev:var(--d1)"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V30C1200 66 1000 0 720 30S240 62 0 24Z"/></svg><div class="in">
  <div class="eyebrow">SURF COMMAND</div><h2>Spots, sessions, observations.</h2>
  <p class="mu">Conditions below are <span class="demo">DEMO DATA</span> — illustrative values, not measurements. No live provider is connected.</p>
- <div class="grid" id="spots" style="margin:1.5rem 0"></div>
+ <div class="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
+ <div class="grid" id="spots" style="margin:1.2rem 0 2rem"></div>
  <div class="cols">
   <form class="card" id="fs"><h3>Record a session</h3>
    <label for="s-spot">Spot</label><select id="s-spot" name="spot"></select>
@@ -106,102 +150,167 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem}
    <label for="r-note">Note (optional)</label><input id="r-note" name="note" maxlength="140">
    <p><button class="btn" type="submit">Send report</button></p><div class="msg" role="status"></div></form>
  </div>
- <h2 style="margin-top:3rem">My ocean activity &amp; impact</h2>
- <p class="mu">Computed only from what has been recorded in this app (browser and terminal together).</p>
+ <h2 style="margin-top:3.5rem">My ocean activity &amp; impact</h2>
+ <p class="mu">Computed only from what has been recorded in this app (browser and terminal together). Refreshes by itself.</p>
  <div class="grid" id="stats"></div>
  <div class="cols" style="margin-top:1.2rem"><div class="card"><h3>Recent sessions</h3><div id="ls"></div></div><div class="card"><h3>Recent observations</h3><div id="lr"></div></div></div>
 </div></section>
 
-<section id="terminal" class="bg1" style="max-width:none"><div style="max-width:1100px;margin:auto">
- <div class="eyebrow">DEEP TERMINAL</div><h2>The same station, in plain text.</h2>
- <p class="mu">These buttons send the real HTTP requests a terminal would. The output is exactly what <code>curl</code> receives (<code>text/plain</code>).</p>
- <div class="btns">
-  <button class="btn" id="btn-station" type="button">1 · Show station</button>
-  <button class="btn" id="btn-record" type="button">2 · Record a session</button>
-  <button class="btn" id="btn-list" type="button">3 · View sessions</button>
- </div>
- <div class="term"><div class="bar"><i></i><i></i><i></i><span id="cmd">$ ready</span></div><pre id="out" aria-live="polite" tabindex="0">Press a button above.</pre></div>
- <p class="mu" style="font-size:.85rem">Try it yourself: <code>curl -sL <span class="o"></span></code> · <code>curl -d "spot=Monastir&amp;duration=60" <span class="o"></span>/sessions</code></p>
-</div></section>
-
-<section id="vault" class="bg2" style="max-width:none"><div style="max-width:1100px;margin:auto">
+<section id="vault" style="background:var(--d0);--prev:#031220"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V20C1150 60 950 0 720 30S250 60 0 26Z"/></svg><div class="in">
  <div class="eyebrow">DESTINATION · CYBER ESCAPE</div><h2>The Sunken Vault</h2>
  <div class="vault"><div>
   <div class="alert">⚠ STATION ALERT — vault security system corrupted. Access codes unreadable.</div>
   <p>An abandoned research vault was found on the seabed. Its locks answer to cybersecurity puzzles. Crack them before the pressure seals shut for good.</p>
   <div id="vaultcta"></div></div>
-  <button class="door" id="door" type="button" aria-label="Touch the vault lock"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#0b2233" stroke="#2be4d6" stroke-width="3"/><circle cx="100" cy="100" r="66" fill="none" stroke="#12405c" stroke-width="6" stroke-dasharray="6 10"/><rect class="gap" x="96" y="20" width="8" height="160" fill="#2be4d6"/><g class="lock"><rect x="78" y="88" width="44" height="36" rx="6" fill="#2be4d6"/><path d="M86 88v-12a14 14 0 0 1 28 0v12" fill="none" stroke="#2be4d6" stroke-width="7"/></g></svg></button>
+  <button class="door" id="door" type="button" aria-label="Touch the vault lock"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#0b2233" stroke="#2be4d6" stroke-width="3"/><circle cx="100" cy="100" r="66" fill="none" stroke="#12405c" stroke-width="6" stroke-dasharray="6 10"/><rect class="gap" x="96" y="20" width="8" height="160" fill="#2be4d6"/><g class="lock"><rect x="78" y="88" width="44" height="36" rx="6" fill="#2be4d6"/><path d="M86 88v-12a14 14 0 0 1 28 0v12" fill="none" stroke="#2be4d6" stroke-width="7"/></g></svg></button>
  </div>
 </div></section>
 
-<section id="reef" class="bg1" style="max-width:none"><div style="max-width:1100px;margin:auto">
+<section id="reef" style="background:var(--d1);--prev:var(--d0)"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V26C1200 60 1000 4 720 28S240 58 0 22Z"/></svg><div class="in">
  <div class="eyebrow">DESTINATION · BREAKOUT</div><h2>The Breaker Reef</h2>
  <div class="reef"><div><p>Corrupted data blocks have smothered a living reef. Bounce the tide, break every block, and bring the colors back.</p><div id="reefcta"></div></div>
   <div><div class="blocks" id="blocks" aria-hidden="true"></div><div class="ball" id="ball" aria-hidden="true"></div></div></div>
 </div></section>
 
-<section id="mission" class="bg2" style="max-width:none"><div style="max-width:1100px;margin:auto">
+<section id="mission" style="background:#031220;--prev:var(--d1)"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V22C1190 62 990 2 720 30S230 60 0 24Z"/></svg><div class="in">
  <div class="eyebrow">MISSION CONTROL</div><h2>Team &amp; technical notes.</h2>
  <div class="grid">
   <div class="card"><h3>Team</h3><div id="team" class="mu"></div></div>
   <div class="card"><h3>Challenges</h3><p class="mu">A · National subject 2020: Surfrider<br>B · Niort Tech: Terminal, HTTP, Backend</p></div>
-  <div class="card"><h3>Technical</h3><p class="mu">One Node server, one SQLite database. Browser and curl share the same data. Demo conditions are labeled; no live measurements are claimed.</p></div>
+  <div class="card"><h3>Technical</h3><p class="mu">One Node server, one SQLite database. The website and the terminal interface share the same data. Demo conditions are labeled; no live measurements are claimed.</p></div>
  </div>
 </div></section>
-<footer>SURFRIDER 2046 · Nuit de l'Info 2026</footer>
+<footer>SURFRIDER 2046 · Nuit de l'Info 2026 · <a href="#terminal" id="footterm">terminal access</a></footer>
+
+<dialog id="termdlg" aria-labelledby="termtitle"><div class="dlg">
+ <button class="btn alt sm x" id="termclose" type="button">Close ✕</button>
+ <div class="eyebrow">DEEP TERMINAL</div><h2 id="termtitle">The same station, over HTTP.</h2>
+ <p class="mu">Open a terminal on your computer and run these. They talk to this server, so anything you record shows up on this page, and the other way around.</p>
+ <div class="tip">Windows PowerShell: type <code>curl.exe</code> instead of <code>curl</code>. Press <code>`</code> anywhere on the page to open this panel.</div>
+ <div class="step">See the station</div>
+ <div class="cmd"><code data-c='curl -sL {O}'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="step">Every screen of the station is in plain text</div>
+ <div class="cmd"><code data-c='curl -sL {O}/help'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="cmd"><code data-c='curl -sL {O}/surf'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="cmd"><code data-c='curl -sL {O}/spots'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="cmd"><code data-c='curl -sL {O}/sessions'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="cmd"><code data-c='curl -sL {O}/report'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="cmd"><code data-c='curl -sL {O}/impact'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="cmd"><code data-c='curl -sL {O}/challenges'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="step">Record a session (changes the shared database)</div>
+ <div class="cmd"><code data-c='curl -d "spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=me" {O}/sessions'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="step">Send an environmental report</div>
+ <div class="cmd"><code data-c='curl -d "spot=hossegor&amp;kind=plastic&amp;severity=3&amp;items=12" {O}/report'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="step">Read it back, then look at "Recent sessions" on this page</div>
+ <div class="cmd"><code data-c='curl -sL {O}/sessions'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="cmd"><code data-c='curl -sL {O}/impact'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="step">Run the whole station on your own PC</div>
+ <div class="cmd"><code data-c='git clone https://github.com/joyy02876/website-nuit-d-info.git'></code><button class="btn sm" type="button">Copy</button></div>
+ <div class="cmd"><code data-c='cd website-nuit-d-info &amp;&amp; npm start'></code><button class="btn sm" type="button">Copy</button></div>
+ <p class="mu" style="font-size:.88rem">Needs Node 22.5 or newer. Then use <code>curl -sL localhost:8080</code> in a second terminal window.</p>
+</div></dialog>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==='class'?e.className=v:e.setAttribute(x,v);e.append(...k);return e};
 const api=async(p,o)=>{const r=await fetch('/api'+p,o),j=await r.json();if(!r.ok)throw new Error((j.errors||[j.error||'Error']).join(' · '));return j};
 const TEAM=[]; // add names here, e.g. ["Name — role"]
-let spots=[],chal=[];const sn=id=>(spots.find(s=>s.id===id)||{name:id}).name;
-$$('.o').forEach(e=>e.textContent=location.origin);
-(()=>{const i=new Image();i.onload=()=>$('#photo').style.setProperty('--hero',`url(${i.src})`)||($('#photo').style.backgroundImage=`url(${i.src})`);i.src='/img/hero.jpg'})();
-for(let i=0;i<14;i++){const d=el('span',{class:'dot'});d.style.cssText=`left:${(i*7+3)%100}%;bottom:-10px;animation-delay:${-i*.9}s;animation-duration:${9+i%5*2}s`;$('#dots').append(d)}
-// depth: background shifts as you descend
-addEventListener('scroll',()=>{const p=Math.min(1,scrollY/(innerHeight*4)),c=[[11,92,122],[2,11,20]].map(x=>x),m=c[0].map((v,i)=>Math.round(v+(c[1][i]-v)*p));document.body.style.setProperty('--bg',`rgb(${m})`)},{passive:true});
+let spots=[];const sn=id=>(spots.find(s=>s.id===id)||{name:id}).name;
+
+(()=>{const i=new Image();i.onload=()=>{$('#photo').style.backgroundImage=`url(${i.src})`};i.src='/img/hero.jpg'})();
+
+for(let i=0;i<12;i++){const d=el('span',{class:'dot'});d.style.cssText=`left:${(i*8+3)%100}%;bottom:-10px;animation-delay:${-i*.9}s;animation-duration:${9+i%5*2}s`;$('#dots').append(d)}
+
+// terminal drawer: secondary, opened from the header, the footer, the radar or the ` key
+const dlg=$('#termdlg');
+function openTerm(){if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('close',()=>{if(location.hash==='#terminal')history.replaceState(null,'',location.pathname+location.search);$('#termbtn').focus()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('#termclose').onclick=()=>dlg.close();
+$('#termbtn').onclick=openTerm;
+addEventListener('keydown',e=>{if(e.key==='`'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();dlg.open?dlg.close():openTerm()}});
+addEventListener('hashchange',()=>{if(location.hash==='#terminal')openTerm()});
+if(location.hash==='#terminal'||location.pathname==='/help')setTimeout(openTerm,400);
+
+$$('.cmd').forEach(c=>{const code=c.querySelector('code'),btn=c.querySelector('button');code.textContent=code.dataset.c.replaceAll('{O}',location.origin);
+ btn.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);btn.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='Select + copy'}setTimeout(()=>btn.textContent='Copy',1500)}});
+
+// radar
 const dests=[
  {n:'Surf Command',h:'#surf',x:30,y:30,t:'The working app: spots, sessions, observations and impact.'},
- {n:'Deep Terminal',h:'#terminal',x:72,y:28,t:'The same app as plain text over HTTP — reachable with curl.'},
+ {n:'Deep Terminal',h:'#terminal',x:72,y:28,t:'The same station as plain text over HTTP, reachable with curl from your own terminal.',term:1},
  {n:'Sunken Vault',h:'#vault',x:80,y:68,t:'Cyber escape mission in a flooded research vault.'},
  {n:'Breaker Reef',h:'#reef',x:42,y:80,t:'Break the corrupted blocks and restore the reef.'},
  {n:'Mission Control',h:'#mission',x:20,y:62,t:'Team, credits and technical information.'}];
-dests.forEach((d,i)=>{const b=el('button',{class:'blip',type:'button','aria-pressed':'false','aria-label':d.n,style:`left:${d.x}%;top:${d.y}%`},String(i+1));
- b.onclick=()=>{$$('.blip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');$('#dest').replaceChildren(el('h3',{},d.n),el('p',{},d.t),el('a',{class:'btn',href:d.h},'Go there'))};
+dests.forEach((d,i)=>{
+ const b=el('button',{class:'blip',type:'button','aria-pressed':'false','aria-label':d.n,style:`left:${d.x}%;top:${d.y}%`},String(i+1),el('span',{class:'lbl'+(d.x>55?' l':''),'aria-hidden':'true'},d.n.toUpperCase()));
+ b.onclick=()=>{$$('.blip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  const cta=d.term?el('button',{class:'btn',type:'button'},'Open terminal access'):el('a',{class:'btn',href:d.h},'Go there');
+  if(d.term)cta.onclick=openTerm;
+  $('#dest').replaceChildren(el('h3',{},d.n),el('p',{},d.t),cta)};
  $('#blips').append(b);$('#dir').append(el('li',{},el('a',{href:d.h},d.n)))});
-TEAM.length?$('#team').replaceChildren(...TEAM.map(t=>el('div',{},t))):$('#team').textContent='Team members: add them to the TEAM list in public/index.html.';
+
 // forms
 function wire(f,path,ok){const m=f.querySelector('.msg'),b=f.querySelector('button');f.onsubmit=async e=>{e.preventDefault();b.disabled=true;m.className='msg';m.textContent='Sending…';
  try{await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});m.className='msg ok';m.textContent=ok;load()}catch(x){m.className='msg err';m.textContent=x.message}b.disabled=false}}
-wire($('#fs'),'/sessions','Session saved — it is now visible in the terminal too.');wire($('#fr'),'/report','Observation sent. Thank you.');
+wire($('#fs'),'/sessions','Session saved. It is now in your history and visible from the terminal too.');
+wire($('#fr'),'/report','Observation sent. Thank you.');
+
 const W=(t,e)=>e.replaceChildren(...(t.length?t:[el('p',{class:'mu'},'Nothing yet.')]));
+const via=v=>el('span',{class:'via '+v},v);
+
+// One illustrated postcard per spot. A real photo at /img/spot-<id>.jpg replaces it automatically.
+const PAL={monastir:['#7fd8e8','#fde7b8','#14b8c7','#f3dcae'],bizerte:['#9ad0f0','#ffe0c2','#0a7a94','#e8c99a'],hossegor:['#8fd3ee','#d7f0e0','#14a7b8','#f0dcae'],biarritz:['#ffb88a','#ffe3b8','#0a7a94','#f3e0c0'],lacanau:['#a8e0f0','#fff0c8','#1aa0b5','#f6e3b4'],hendaye:['#8ccdf0','#e6f3f5','#14a7b8','#f0dcae'],'la-torche':['#b9c9d9','#e9e2d6','#3d7f95','#cdbf9f'],sables:['#ffc89a','#fff0cf','#0a7a94','#f3dcae']};
+const K='stroke="#0b2f3f" stroke-width="2"';
+const pine=(x,h)=>`<rect x="${x-2}" y="${112-h*.3}" width="4" height="${h*.3}" fill="#6b4a2b"/><path d="M${x-13} ${112-h*.25}L${x} ${112-h}L${x+13} ${112-h*.25}Z" fill="#1c8a5a" ${K}/>`;
+const MOTIF={
+ monastir:`<rect x="40" y="62" width="40" height="50" fill="#ead2a0" ${K}/><path d="M40 62v-7h7v7h7v-7h7v7h7v-7h7v7" fill="#ead2a0" ${K}/><path d="M54 112v-16a6 6 0 0 1 12 0v16Z" fill="#0b2f3f"/><rect x="82" y="78" width="18" height="34" fill="#f1dcae" ${K}/><path d="M82 78a9 9 0 0 1 18 0Z" fill="#14b8c7" ${K}/>`,
+ bizerte:`<rect x="30" y="86" width="92" height="26" fill="#d9b98a" ${K}/><path d="M30 86v-6h8v6h8v-6h8v6h8v-6h8v6h8v-6h8v6h8v-6h8v6" fill="#d9b98a" ${K}/><rect x="96" y="64" width="24" height="48" fill="#e4c799" ${K}/><path d="M96 64l12-12 12 12Z" fill="#ff6a45" ${K}/><path d="M150 100l14-26v26Z" fill="#fff" ${K}/><path d="M146 102h26l-5 8h-16Z" fill="#0b2f3f"/>`,
+ hossegor:pine(42,56)+pine(66,72)+pine(90,50),
+ biarritz:`<path d="M62 112L66 56h10l4 56Z" fill="#fff" ${K}/><path d="M64 94h14l1 10H63ZM65.5 72h11l.8 10H64.5Z" fill="#ff6a45"/><rect x="63" y="46" width="16" height="10" fill="#ffd45a" ${K}/><path d="M60 46h22l-11-10Z" fill="#0b2f3f"/><ellipse cx="120" cy="104" rx="22" ry="12" fill="#6b7b86" ${K}/><ellipse cx="108" cy="98" rx="9" ry="7" fill="#8a9aa5" ${K}/>`,
+ lacanau:`<g ${K}><path d="M44 112l6-30M82 112l-6-30" fill="none"/><rect x="46" y="62" width="38" height="24" fill="#fff"/><path d="M42 62l23-18 23 18Z" fill="#ff6a45"/><rect x="58" y="70" width="14" height="10" fill="#14b8c7"/></g><path d="M65 44V30l12 4-12 4" fill="#ffd45a" ${K}/><path d="M20 112q30-22 60-4t70 4" fill="none" stroke="#e0c58b" stroke-width="6"/>`,
+ hendaye:`<path d="M10 112L50 52l22 30 20-40 24 36 22-26 28 60Z" fill="#5d8f7a" ${K}/><path d="M92 42l-10 14h20ZM50 52l-8 12h16Z" fill="#fff" opacity=".8"/>`,
+ 'la-torche':`<path d="M20 112L34 72l14 12 12-24 16 30 14-8 18 30Z" fill="#6b7b86" ${K}/><path d="M60 60l8 14-14 2Z" fill="#8a9aa5"/><rect x="150" y="82" width="9" height="30" rx="3" fill="#8a9aa5" ${K}/><rect x="166" y="90" width="7" height="22" rx="3" fill="#8a9aa5" ${K}/>`,
+ sables:`<g ${K}><rect x="24" y="72" width="22" height="40" fill="#ffd1a8"/><rect x="48" y="62" width="20" height="50" fill="#fff4cf"/><rect x="70" y="78" width="22" height="34" fill="#b8e3ea"/><rect x="94" y="68" width="20" height="44" fill="#ffc2b0"/><path d="M122 112l4-40h8l4 40Z" fill="#fff"/></g><path d="M124 96h12v8h-12Z" fill="#ff6a45"/><rect x="124" y="64" width="12" height="8" fill="#ffd45a" ${K}/>`};
+
+const spotArt=id=>{const p=PAL[id]||PAL.monastir;return `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs><rect width="300" height="150" fill="url(#g-${id})"/><circle cx="245" cy="34" r="15" fill="#ffd45a"/><rect y="80" width="300" height="42" fill="${p[2]}"/><path d="M0 92q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V100H0Z" fill="#fff" opacity=".35"/><path d="M0 114q50-12 100-2t100 0 100 4V150H0Z" fill="${p[3]}"/>${MOTIF[id]||''}<g transform="translate(205 98) rotate(28)"><ellipse rx="5" ry="16" fill="#ff6a45" ${K}/><path d="M0-14V14" stroke="#fff" stroke-width="1.5"/></g></svg>`};
+
+let spotsDrawn=false;
+function drawSpots(sp,co){
+ if(spotsDrawn)return;spotsDrawn=true;
+ W(sp.map(s=>{const c=co[s.id],ph=el('div',{class:'ph'});ph.innerHTML=spotArt(s.id)+'<span class="tag2">illustration</span>';
+  const im=new Image();im.alt='Photo of '+s.name;im.onload=()=>ph.replaceChildren(im);im.src=`/img/spot-${s.id}.jpg`;
+  return el('div',{class:'card spot'},ph,el('h3',{},s.name),el('div',{class:'mu'},s.region+' · '+s.level),el('div',{class:'meter','aria-hidden':'true'},el('i',{style:`width:${Math.min(100,c.wave_height_m/2*100)}%`})),el('div',{},`${c.wave_height_m} m · ${c.period_s}s · ${c.water_temp_c}°C `,el('span',{class:'demo'},'DEMO')))}),$('#spots'));
+ const t=sp.map(s=>`${s.name.toUpperCase()} ${co[s.id].wave_height_m} m · ${co[s.id].period_s} s`).join('   ≈   ')+'   ≈   DEMO DATA, NOT MEASURED   ≈   ';
+ $('#tk').innerHTML=`<span>${t}</span><span>${t}</span>`;
+}
+
 async function load(){
  const[sp,co,se,re,im,ch]=await Promise.all([api('/spots'),api('/conditions'),api('/sessions'),api('/report'),api('/impact'),api('/challenges')]);
- spots=sp;chal=ch;
+ spots=sp;
  if(!$('#s-spot').options.length)sp.forEach(s=>{$('#s-spot').append(new Option(s.name,s.id));$('#r-spot').append(new Option(s.name,s.id))});
- W(sp.map(s=>{const c=co[s.id];return el('div',{class:'card spot'},el('div',{class:'ph'}),el('h3',{},s.name),el('div',{class:'mu'},s.region+' · '+s.level),el('div',{style:'margin-top:.4rem'},`${c.wave_height_m} m · ${c.period_s}s · ${c.water_temp_c}°C `,el('span',{class:'demo'},'DEMO')))}),$('#spots'));
+ drawSpots(sp,co);
+ $('#pulse').replaceChildren(el('i'),`OCEAN LOG · ${im.sessions} session${im.sessions===1?'':'s'} · ${im.hours_in_water} h in water · ${im.reports} observation${im.reports===1?'':'s'}`);
+ TEAM.length?W(TEAM.map(t=>el('div',{},'◆ '+t)),$('#team')):($('#team').textContent="The crew behind SURFRIDER 2046, Nuit de l'Info 2026.");
  W([['Sessions',im.sessions],['Hours in water',im.hours_in_water],['Avg rating',im.avg_rating+'/5'],['Observations',im.reports],['Items counted',im.items_counted]].map(([l,v])=>el('div',{class:'card'},el('div',{class:'big'},String(v)),el('div',{class:'mu'},l))),$('#stats'));
- W(se.slice(0,6).map(s=>el('div',{class:'row'},el('b',{},sn(s.spot_id)),` · ${s.minutes} min · ${s.rating}/5 · ${s.nickname} `,el('span',{class:'mu'},`(${s.via})`))),$('#ls'));
- W(re.slice(0,6).map(r=>el('div',{class:'row'},el('b',{},sn(r.spot_id)),` · ${r.kind} · sev ${r.severity}/5 · ${r.items} items `,el('span',{class:'mu'},`(${r.via})`))),$('#lr'));
+ W(se.slice(0,6).map(s=>el('div',{class:'row'},el('b',{},sn(s.spot_id)),` · ${s.minutes} min · ${s.rating}/5 · ${s.nickname}`,via(s.via))),$('#ls'));
+ W(re.slice(0,6).map(r=>el('div',{class:'row'},el('b',{},sn(r.spot_id)),` · ${r.kind} · sev ${r.severity}/5 · ${r.items} items`,via(r.via))),$('#lr'));
  const v=ch.find(c=>c.id==='vault'),r=ch.find(c=>c.id==='reef');
  $('#vaultcta').replaceChildren(v.url?el('a',{class:'btn',href:v.url,rel:'noopener'},'Enter the vault'):el('span',{class:'soon'},'COMING SOON'));
  $('#reefcta').replaceChildren(r.url?el('a',{class:'btn',href:r.url,rel:'noopener'},'Launch the game'):el('span',{class:'soon'},'COMING SOON'));
- $('#dir').querySelectorAll('.x').forEach(x=>x.remove());
 }
-load().catch(e=>$('#surf').append(el('p',{class:'err',role:'alert'},'Could not load data: '+e.message)));
-// terminal buttons: real requests, real text/plain output
-async function run(label,url,opt){const b=$$('.btns .btn');b.forEach(x=>x.disabled=true);$('#cmd').textContent='$ '+label;$('#out').textContent='…';
- try{const r=await fetch(url,{...opt,headers:{Accept:'text/plain'}});$('#out').textContent=await r.text()}catch(e){$('#out').textContent='Request failed: '+e.message}b.forEach(x=>x.disabled=false);load().catch(()=>{})}
-$('#btn-station').onclick=()=>run('curl -sL '+location.origin,'/?format=text');
-$('#btn-record').onclick=()=>{const sp=(spots[0]&&spots.find(s=>s.id==='monastir'))?'Monastir':(spots[0]||{name:'Hossegor'}).name;
- run(`curl -d "spot=${sp}&duration=60&nickname=web" ${location.origin}/sessions`,'/sessions?format=text',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`spot=${sp}&duration=60&nickname=web`})};
-$('#btn-list').onclick=()=>run('curl -sL '+location.origin+'/sessions','/sessions?format=text');
-// vault door + reef preview
+
+load().catch(e=>$('#surf .in').append(el('p',{class:'err',role:'alert'},'Could not load data: '+e.message)));
+
+// sessions and reports sent from a terminal appear here without a reload
+setInterval(()=>{if(!document.hidden)load().catch(()=>{})},10000);
+
 $('#door').onclick=e=>e.currentTarget.classList.toggle('open');
+
 const bl=$('#blocks');for(let i=0;i<24;i++)bl.append(el('b'));
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let t=0;setInterval(()=>{const b=bl.children;if(t%30===0)[...b].forEach(x=>x.classList.remove('gone'));b[(t*5)%24]?.classList.add('gone');$('#ball').style.setProperty('--bx',Math.sin(t/3)*40+'%');t++},600)}
-// deep link by path (/spots, /sessions … are the same page in a browser)
-const map={'/surf':'#surf','/spots':'#surf','/sessions':'#surf','/report':'#surf','/impact':'#surf','/challenges':'#vault','/help':'#terminal'};
+
+// deep link by path (/surf, /vault … are the same page in a browser)
+const map={'/vault':'#vault','/reef':'#reef','/mission':'#mission','/surf':'#surf','/spots':'#surf','/sessions':'#surf','/report':'#surf','/impact':'#surf','/challenges':'#vault'};
 if(map[location.pathname])setTimeout(()=>$(map[location.pathname])?.scrollIntoView(),400);
 </script></body></html>
