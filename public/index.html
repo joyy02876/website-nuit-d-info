@@ -86,6 +86,7 @@ dialog::backdrop{background:rgba(2,11,20,.72)}
 .term .bar .clr{margin-left:auto;background:none;border:0;color:var(--mu);font:600 .7rem var(--mono);letter-spacing:.1em;cursor:pointer;padding:.1rem .3rem}
 .term .bar .clr:hover{color:var(--cy)}
 .term pre{margin:0;padding:.9rem 1rem;min-height:13rem;max-height:26rem;overflow:auto;font:12.5px/1.32 var(--mono);color:#b8f5ee;white-space:pre;tab-size:2}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.1rem 0}#terminal{scroll-margin-top:4.5rem}
 .tcaps{margin:.2rem 0 1.2rem;font-size:.78rem;color:var(--mu)}
 .cmd code:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .small{font-size:.8rem;margin:.4rem 0 0}
@@ -173,7 +174,20 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
  <div class="cols" style="margin-top:1.2rem"><div class="card"><h3>Recent sessions</h3><div id="ls"></div></div><div class="card"><h3>Recent observations</h3><div id="lr"></div></div></div>
 </div></section>
 
-<section id="vault" style="background:var(--d0);--prev:#031220"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V20C1150 60 950 0 720 30S250 60 0 26Z"/></svg><div class="in">
+<section id="terminal" style="background:#020b14;--prev:#031220"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V24C1200 62 1000 2 720 30S240 58 0 24Z"/></svg><div class="in">
+ <div class="eyebrow">DEEP TERMINAL · PLAIN TEXT OVER HTTP</div><h2>The same station, in plain text.</h2>
+ <p class="mu">These buttons send the real HTTP requests a terminal would and print exactly what <code>curl</code> receives: <code>text/plain</code>, 72 columns, no colour codes. GET only reads; the POST writes one demo row to the shared database.</p>
+ <div class="btns">
+  <button class="btn run-in" type="button" data-method="GET" data-path="/" data-label="curl -sL {O}">1 · Show the station</button>
+  <button class="btn alt run-in" type="button" data-method="POST" data-path="/sessions" data-body="spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=web" data-label='curl -d "spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=web" {O}/sessions'>2 · Record a session</button>
+  <button class="btn alt run-in" type="button" data-method="GET" data-path="/sessions" data-label="curl -sL {O}/sessions">3 · Read it back</button>
+  <button class="btn alt" type="button" id="openall">All 12 commands ›</button>
+ </div>
+ <div class="term"><div class="bar"><i></i><i></i><i></i><span id="istatus">ready · text/plain · 72 cols</span><button class="clr" id="iclear" type="button">CLEAR</button></div><pre id="iout" aria-live="polite" tabindex="0">Press a button above — or open the full list of 12 commands.</pre></div>
+ <p class="mu small">Every screen, field and error code is documented at <code>/help</code>, readable from any terminal with <code>curl -sL /help</code>. On a phone, swipe the black panel sideways to see all 72 columns.</p>
+</div></section>
+
+<section id="vault" style="background:var(--d0);--prev:#020b14"><svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V20C1150 60 950 0 720 30S250 60 0 26Z"/></svg><div class="in">
  <div class="eyebrow">DESTINATION · CYBER ESCAPE</div><h2>The Sunken Vault</h2>
  <div class="vault"><div>
   <div class="alert">⚠ STATION ALERT — vault security system corrupted. Access codes unreadable.</div>
@@ -247,35 +261,35 @@ for(let i=0;i<12;i++){const d=el('span',{class:'dot'});d.style.cssText=`left:${(
 // terminal drawer: secondary, opened from the header, the footer, the radar or the ` key
 const dlg=$('#termdlg');
 function openTerm(){if(!dlg.open)dlg.showModal()}
-dlg.addEventListener('close',()=>{if(location.hash==='#terminal')history.replaceState(null,'',location.pathname+location.search);$('#termbtn').focus()});
+dlg.addEventListener('close',()=>{if(location.hash==='#console')history.replaceState(null,'',location.pathname+location.search);$('#termbtn').focus()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#termclose').onclick=()=>dlg.close();
 $('#termbtn').onclick=openTerm;
 addEventListener('keydown',e=>{if(e.key==='`'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();dlg.open?dlg.close():openTerm()}});
-addEventListener('hashchange',()=>{if(location.hash==='#terminal')openTerm()});
-if(location.hash==='#terminal'||location.pathname==='/help')setTimeout(openTerm,400);
+addEventListener('hashchange',()=>{if(location.hash==='#console')openTerm()});
+if(location.hash==='#console'||location.pathname==='/help')setTimeout(openTerm,400);
 
-const tStatus=$('#tstatus'),tOut=$('#tout');let tRunning=false;
-async function runCmd(row){
- if(tRunning||!row.dataset.method)return;
+const tStatus=$('#tstatus'),tOut=$('#tout'),iStatus=$('#istatus'),iOut=$('#iout');let tRunning=false;
+async function send(method,path,body,label,status,out){
+ if(tRunning)return;
  tRunning=true;
- const runs=$$('.run');runs.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true')});
- const body=row.dataset.body,cmd=row.querySelector('code').textContent;
- tStatus.textContent=`${row.dataset.method} ${row.dataset.path} · sending…`;
- tOut.textContent='$ '+cmd+'\n\n…';
- tOut.closest('.term').scrollIntoView({block:'center',behavior:'smooth'});
+ const all=$$('.run,.run-in');all.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true')});
+ status.textContent=`${method} ${path} · sending…`;
+ out.textContent='$ '+label+'\n\n…';
+ out.closest('.term').scrollIntoView({block:'center',behavior:'smooth'});
  const t0=performance.now();
  try{
-  const opt={method:row.dataset.method,headers:{Accept:'text/plain'},cache:'no-store'};
+  const opt={method,headers:{Accept:'text/plain'},cache:'no-store'};
   if(body){opt.headers['Content-Type']='application/x-www-form-urlencoded';opt.body=body}
-  const r=await fetch(ORIGIN+row.dataset.path+'?format=text',opt),t=await r.text();
+  const r=await fetch(ORIGIN+path+'?format=text',opt),t=await r.text();
   const ms=Math.round(performance.now()-t0),type=(r.headers.get('content-type')||'text/plain').split(';')[0];
-  tStatus.textContent=`${row.dataset.method} ${row.dataset.path} → HTTP ${r.status} · ${type} · ${ms} ms`;
-  tOut.textContent='$ '+cmd+'\n\n'+t.trimEnd()+'\n';
-  if(row.dataset.method==='POST'&&r.ok)await load().catch(()=>{});
- }catch(e){tStatus.textContent='network error';tOut.textContent='$ '+cmd+'\n\nRequest failed: '+e.message+'\n\nCould not reach '+ORIGIN+row.dataset.path+'.\nCheck the connection, or paste the command into a terminal.\n'}
- finally{tRunning=false;runs.forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy')})}
+  status.textContent=`${method} ${path} → HTTP ${r.status} · ${type} · ${ms} ms`;
+  out.textContent='$ '+label+'\n\n'+t.trimEnd()+'\n';
+  if(method==='POST'&&r.ok)await load().catch(()=>{});
+ }catch(e){status.textContent='network error';out.textContent='$ '+label+'\n\nRequest failed: '+e.message+'\n\nCould not reach '+ORIGIN+path+'.\nCheck the connection, or paste the command into a terminal.\n'}
+ finally{tRunning=false;all.forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy')})}
 }
+function runCmd(row){send(row.dataset.method,row.dataset.path,row.dataset.body,row.querySelector('code').textContent,tStatus,tOut)}
 $('#tclear').onclick=()=>{tStatus.textContent='ready · text/plain · 72 cols';tOut.textContent=''};
 $$('.cmd').forEach(c=>{
  const code=c.querySelector('code'),copy=c.querySelector('.copy'),run=c.querySelector('.run');
@@ -288,6 +302,9 @@ $$('.cmd').forEach(c=>{
   code.onclick=fire;code.onkeydown=fire;
  }
 });
+$$('.run-in').forEach(b=>b.onclick=()=>send(b.dataset.method,b.dataset.path,b.dataset.body,b.dataset.label.replaceAll('{O}',ORIGIN),iStatus,iOut));
+$('#iclear').onclick=()=>{iStatus.textContent='ready · text/plain · 72 cols';iOut.textContent=''};
+$('#openall').onclick=openTerm;
 
 if(!SERVED){
  const w=$('#filewarn');w.hidden=false;
@@ -300,7 +317,7 @@ if(!SERVED){
 // radar
 const dests=[
  {n:'Surf Command',h:'#surf',x:30,y:30,t:'The working app: spots, sessions, observations and impact.'},
- {n:'Deep Terminal',h:'#terminal',x:72,y:28,t:'The same station as plain text over HTTP, reachable with curl from your own terminal.',term:1},
+ {n:'Deep Terminal',h:'#terminal',x:72,y:28,t:'The same station as plain text over HTTP, reachable with curl from your own terminal.'},
  {n:'Sunken Vault',h:'#vault',x:80,y:68,t:'Cyber escape mission in a flooded research vault.'},
  {n:'Breaker Reef',h:'#reef',x:42,y:80,t:'Break the corrupted blocks and restore the reef.'},
  {n:'Mission Control',h:'#mission',x:20,y:62,t:'Team, credits and technical information.'}];
