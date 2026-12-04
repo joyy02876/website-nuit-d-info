@@ -35,29 +35,42 @@ export function box(sections) {
 const plain = (lines) => lines.flatMap((l) => wrap(l, W)).join('\n');
 const demo = '[DEMO DATA: not a real measurement]';
 
-export function renderRoot() {
+export function renderRoot(base) {
   return box([
-    ['SURFRIDER 2046 - OCEAN RESEARCH SYSTEM'],
-    ['Track your surf sessions, understand your exposure to the ocean, and report what you see to Surfrider. Same data as the website.'],
-    ['GET  /help /surf /spots /sessions /report', 'GET  /impact /challenges', 'POST /sessions  record a surf session', 'POST /report    submit an observation', '', 'Type /help to discover the station.'],
+    ['SURFRIDER 2046 - OCEAN RESEARCH SYSTEM', 'THE OCEAN IS YOUR INTERFACE.', "NUIT DE L'INFO 2026 · 20TH EDITION"],
+    ['WELCOME, EXPLORER.', 'Track surf sessions, read demo ocean conditions and report what you see. The browser and this terminal share one database.'],
+    ['AVAILABLE COMMANDS',
+      'GET  /help        this help screen',
+      'GET  /surf        demo ocean conditions',
+      'GET  /spots       surf spots and their ids',
+      'GET  /sessions    latest recorded sessions',
+      'GET  /report      latest observations',
+      'GET  /impact      ocean impact statistics',
+      'GET  /challenges  other expedition missions',
+      '',
+      'POST /sessions    record a surf session',
+      'POST /report      submit an observation'],
+    base ? [`BROWSER INTERFACE  ${base}`, 'TERMINAL INTERFACE text/plain · 72 columns · no ANSI'] : ['TERMINAL INTERFACE text/plain · 72 columns · no ANSI'],
   ]) + '\n';
 }
 
 export function renderHelp(base) {
-  return box([['SURFRIDER 2046 - HELP'], [
-    'GET  /spots        surf spots and their ids',
-    'GET  /surf         conditions (demo data)',
-    'GET  /sessions     latest recorded sessions',
-    'GET  /report       latest observations',
-    'GET  /impact       ocean impact statistics',
-    'GET  /challenges   other expeditions',
-  ], [
-    'Record a session:',
-    `curl -d "spot=hossegor&minutes=90&rating=4&nickname=Sam" ${base}/sessions`,
-    '',
-    'Submit an observation (kind: plastic, water_quality, wildlife, erosion, other):',
-    `curl -d "spot=biarritz&kind=plastic&severity=3&items=12" ${base}/report`,
-  ]]) + '\n';
+  return box([
+    ['SURFRIDER 2046 - HELP', 'THE OCEAN IS YOUR INTERFACE.'],
+    ['GET  /            station welcome screen',
+      'GET  /help        this help screen',
+      'GET  /surf        demo ocean conditions',
+      'GET  /spots       surf spots and their ids',
+      'GET  /sessions    latest recorded sessions',
+      'GET  /report      latest observations',
+      'GET  /impact      ocean impact statistics',
+      'GET  /challenges  other expedition missions'],
+    ['POST /sessions    record a surf session',
+      `  curl -d "spot=hossegor&minutes=90&rating=4&nickname=Sam" ${base}/sessions`,
+      'POST /report      submit an observation (plastic, water_quality, wildlife, erosion, other)',
+      `  curl -d "spot=biarritz&kind=plastic&severity=3&items=12" ${base}/report`],
+    ['Every screen also answers as HTML for browsers. Add ?format=text or ?format=html to force a format.'],
+  ]) + '\n';
 }
 
 export function renderSpots(spots) {

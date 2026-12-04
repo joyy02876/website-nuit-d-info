@@ -93,7 +93,7 @@ export function createApp(db = openDb(), env = process.env) {
       if (!asText) return send(res, 200, 'text/html; charset=utf-8', INDEX);
       const spots = db.spots();
       const out = {
-        '/': () => T.renderRoot(), '/help': () => T.renderHelp(baseUrl(req)), '/spots': () => T.renderSpots(spots),
+        '/': () => T.renderRoot(baseUrl(req)), '/help': () => T.renderHelp(baseUrl(req)), '/spots': () => T.renderSpots(spots),
         '/surf': () => T.renderSurf(spots, allConds()), '/sessions': () => T.renderSessions(db.listSessions(10), spots),
         '/report': () => T.renderReports(db.listReports(10), spots), '/impact': () => T.renderImpact(D.impact(db.stats()), spots),
         '/challenges': () => T.renderChallenges(D.challenges(env)),
