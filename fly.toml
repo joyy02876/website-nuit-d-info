@@ -1,10 +1,10 @@
-# fly.toml app configuration file generated for website-nuit-d-info on 2026-12-03T22:29:28Z
+# fly.toml app configuration file for the live station (Fly app surfrider-2046)
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
-app = 'website-nuit-d-info'
-primary_region = 'iad'
+app = 'surfrider-2046'
+primary_region = 'cdg'
 
 [build]
 [env]
@@ -28,6 +28,5 @@ primary_region = 'iad'
     path = '/healthz'
 
 [[vm]]
-  memory = '256mb'
-  cpu_kind = 'shared'
+  memory = '1gb'
   cpus = 1

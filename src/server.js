@@ -63,12 +63,13 @@ export function createApp(db = openDb(), env = process.env) {
     const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
     const ip = req.headers['fly-client-ip'] || req.socket.remoteAddress || 'unknown';
     const isWrite = req.method === 'POST';
-    if (limited(ip, isWrite)) return wantsText(req, url) ? text(res, 429, T.renderError(429, ['Too many requests. Slow down and retry in a minute.'])) : json(res, 429, { error: 'Too many requests' });
+    const base = baseUrl(req);
+    if (limited(ip, isWrite)) return wantsText(req, url) ? text(res, 429, T.renderError(429, ['Too many requests. Slow down and retry in a minute.'], base)) : json(res, 429, { error: 'Too many requests' });
 
     const isApi = path.startsWith('/api/');
     const route = isApi ? path.slice(4) : path;
     const asText = !isApi && wantsText(req, url);
-    const fail = (status, errors) => (isApi || !asText ? json(res, status, { errors }) : text(res, status, T.renderError(status, errors)));
+    const fail = (status, errors) => (isApi || !asText ? json(res, status, { errors }) : text(res, status, T.renderError(status, errors, base)));
 
     if ((req.method === 'GET' || req.method === 'HEAD') && /^\/img\/[\w.-]+\.(jpe?g|png|webp|svg)$/.test(path)) {
       const f = fileURLToPath(new URL('../public' + path, import.meta.url));
@@ -93,10 +94,10 @@ export function createApp(db = openDb(), env = process.env) {
       if (!asText) return send(res, 200, 'text/html; charset=utf-8', INDEX);
       const spots = db.spots();
       const out = {
-        '/': () => T.renderRoot(baseUrl(req)), '/help': () => T.renderHelp(baseUrl(req)), '/spots': () => T.renderSpots(spots),
-        '/surf': () => T.renderSurf(spots, allConds()), '/sessions': () => T.renderSessions(db.listSessions(10), spots),
-        '/report': () => T.renderReports(db.listReports(10), spots), '/impact': () => T.renderImpact(D.impact(db.stats()), spots),
-        '/challenges': () => T.renderChallenges(D.challenges(env)),
+        '/': () => T.renderRoot(base, db.stats()), '/help': () => T.renderHelp(base), '/spots': () => T.renderSpots(spots),
+        '/surf': () => T.renderSurf(spots, allConds(), base), '/sessions': () => T.renderSessions(db.listSessions(10), spots, base),
+        '/report': () => T.renderReports(db.listReports(10), spots, base), '/impact': () => T.renderImpact(D.impact(db.stats()), spots, base),
+        '/challenges': () => T.renderChallenges(D.challenges(env), base),
       }[path]();
       return text(res, 200, out);
     }
@@ -110,7 +111,7 @@ export function createApp(db = openDb(), env = process.env) {
       const v = target === 'session' ? D.validateSession(body, via) : D.validateReport(body, via);
       if (!v.ok) return fail(400, v.errors);
       const row = target === 'session' ? db.addSession(v.value) : db.addReport(v.value);
-      return isApi || !asText ? json(res, 201, row) : text(res, 201, T.renderSaved(target.toUpperCase(), row));
+      return isApi || !asText ? json(res, 201, row) : text(res, 201, T.renderSaved(target.toUpperCase(), row, base, db.spots()));
     }
     return fail(405, ['Method not allowed']);
   }

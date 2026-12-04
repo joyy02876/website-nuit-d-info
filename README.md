@@ -25,10 +25,12 @@ Override with ?format=text or ?format=html.
 PORT, DB_PATH, CHALLENGE_VAULT_URL, CHALLENGE_REEF_URL
 
 ## Deploy (Fly.io)
-    fly launch --no-deploy        # keep Dockerfile, edit app name in fly.toml
-    fly volumes create surfdata --size 1 --region cdg
+Live station: https://surfrider-2046.fly.dev (app `surfrider-2046`, region cdg, volume `surfdata`).
+
+    flyctl deploy
     fly secrets set CHALLENGE_VAULT_URL=https://... CHALLENGE_REEF_URL=https://...
-    fly deploy
+
+The GitHub workflow deploys `surfrider-2046` on every push to main. `FLY_API_TOKEN` must come from the Fly account that owns that app: a token from another account fails in seconds with "Could not find App". GitHub Actions runs the tests before deploying.
 
 ## Check box alignment (use a UTF-8 locale; awk in C locale counts bytes)
     curl -s URL/impact | LC_ALL=C.UTF-8 awk '{print length}' | sort -n | uniq -c
@@ -37,4 +39,5 @@ PORT, DB_PATH, CHALLENGE_VAULT_URL, CHALLENGE_REEF_URL
 Challenge links: SUNKEN_VAULT_URL, BREAKER_REEF_URL (old CHALLENGE_*_URL names still work).
 Hero photo: put a file at public/img/hero.jpg (optional; the SVG ocean shows without it).
 Team names: edit the TEAM list near the top of the script in public/index.html.
-Terminal drawer: the `›_` header button (or the backtick key, or #terminal) lists copyable curl commands for the real routes.
+Terminal drawer: the `›_` header button (backtick key, or #terminal) runs each real curl request in place and prints the exact text/plain response; Copy also copies it.
+Terminal screens: `/` shows live counters and a three-command quickstart, `/help` documents every field and example, `/surf` has an energy meter, `/impact` has bar charts. All are 72 columns, UTF-8, no ANSI.

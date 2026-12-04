@@ -72,19 +72,24 @@ input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--d
 /* terminal drawer (secondary, opened from the header) */
 dialog{position:fixed;inset:0 0 0 auto;margin:0;height:100%;max-height:none;width:min(620px,100%);max-width:none;background:var(--d1);color:var(--tx);border:0;border-left:1px solid var(--ln);padding:0;overflow:auto}
 dialog::backdrop{background:rgba(2,11,20,.72)}
-.dlg{padding:1.6rem clamp(1.1rem,3vw,2rem) 2.5rem}.dlg h2{margin-top:.1em}
-.dlg .x{position:fixed;top:1rem;right:1rem;z-index:5;background:rgba(4,24,42,.92);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.dlg{padding:0 clamp(1.1rem,3vw,2rem) 2.5rem}.dlg h2{margin-top:.1em}
+.dlghead{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:0 calc(-1*clamp(1.1rem,3vw,2rem)) 1rem;padding:.85rem clamp(1.1rem,3vw,2rem);background:var(--d1);border-bottom:1px solid var(--ln)}
+.dlghead .x{flex:none}
 .cmd{display:flex;gap:.5rem;align-items:center;background:#010609;border-radius:10px;padding:.5rem .5rem .5rem .9rem;margin:.5rem 0;border:1px solid var(--ln)}
 .cmd code{flex:1;overflow-x:auto;white-space:nowrap;font:12.5px var(--mono);color:#b8f5ee}.cmd code::before{content:"$ ";color:var(--sun)}
 .cmd[data-method] code{cursor:pointer}.cmd[data-method] code:hover{color:#eaffff}
 .cmd .btn{flex:none}
-.term{background:#010609;border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin:1rem 0 1.4rem}
+.term{background:#010609;border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin:1rem 0 1.4rem;scroll-margin-top:4.5rem}
 .term .bar{display:flex;gap:.4rem;align-items:center;padding:.45rem .7rem;background:var(--d1);font:.76rem var(--mono);color:var(--mu)}
 .term .bar i{width:9px;height:9px;border-radius:50%;background:#2a4a5e;flex:none}
 .term .bar span{margin-left:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .term .bar .clr{margin-left:auto;background:none;border:0;color:var(--mu);font:600 .7rem var(--mono);letter-spacing:.1em;cursor:pointer;padding:.1rem .3rem}
 .term .bar .clr:hover{color:var(--cy)}
 .term pre{margin:0;padding:.9rem 1rem;min-height:13rem;max-height:26rem;overflow:auto;font:12.5px/1.32 var(--mono);color:#b8f5ee;white-space:pre;tab-size:2}
+.tcaps{margin:.2rem 0 1.2rem;font-size:.78rem;color:var(--mu)}
+.cmd code:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.small{font-size:.8rem;margin:.4rem 0 0}
+.msg a{color:var(--cy)}
 .step{margin:1.3rem 0 .2rem;font-weight:700;font-size:.95rem}
 .tip{border-left:3px solid var(--sun);padding:.5rem 1rem;margin:1rem 0;font-size:.9rem;color:var(--mu)}.tip code{font-family:var(--mono);color:var(--tx)}
 .vault,.reef{border-radius:18px;padding:clamp(1.2rem,4vw,2.5rem);border:1px solid var(--ln);display:grid;gap:1.5rem;align-items:center}@media(min-width:800px){.vault,.reef{grid-template-columns:1fr 1fr}}
@@ -150,14 +155,16 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
    <label for="s-rat">Rating (1–5)</label><input id="s-rat" name="rating" type="number" min="1" max="5" value="3" required>
    <label for="s-nick">Nickname (optional)</label><input id="s-nick" name="nickname" maxlength="24">
    <label for="s-note">Note (optional)</label><input id="s-note" name="note" maxlength="140">
-   <p><button class="btn" type="submit">Save session</button></p><div class="msg" role="status"></div></form>
+   <p><button class="btn" type="submit">Save session</button></p><div class="msg" role="status"></div>
+   <p class="mu small">Saved to the shared database. The same row is readable from a terminal with <a href="/sessions?format=text" target="_blank" rel="noopener">curl /sessions</a>.</p></form>
   <form class="card" id="fr"><h3>Report an observation</h3>
    <label for="r-spot">Spot</label><select id="r-spot" name="spot"></select>
    <label for="r-kind">What did you see?</label><select id="r-kind" name="kind"><option value="plastic">Plastic / marine debris</option><option value="water_quality">Water pollution</option><option value="wildlife">Wildlife</option><option value="erosion">Erosion</option><option value="other">Other</option></select>
    <label for="r-sev">Severity (1–5)</label><input id="r-sev" name="severity" type="number" min="1" max="5" value="2" required>
    <label for="r-it">Items counted (0–999)</label><input id="r-it" name="items" type="number" min="0" max="999" value="0">
    <label for="r-note">Note (optional)</label><input id="r-note" name="note" maxlength="140">
-   <p><button class="btn" type="submit">Send report</button></p><div class="msg" role="status"></div></form>
+   <p><button class="btn" type="submit">Send report</button></p><div class="msg" role="status"></div>
+   <p class="mu small">Saved to the shared database. The same row is readable from a terminal with <a href="/report?format=text" target="_blank" rel="noopener">curl /report</a>.</p></form>
  </div>
  <h2 style="margin-top:3.5rem">My ocean activity &amp; impact</h2>
  <p class="mu">Computed only from what has been recorded in this app (browser and terminal together). Refreshes by itself.</p>
@@ -192,35 +199,34 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
 <footer>SURFRIDER 2046 · Nuit de l'Info 2026 · <a href="#terminal" id="footterm">terminal access</a></footer>
 
 <dialog id="termdlg" aria-labelledby="termtitle"><div class="dlg">
- <button class="btn alt sm x" id="termclose" type="button">Close ✕</button>
- <div class="eyebrow">DEEP TERMINAL</div><h2 id="termtitle">The same station, over HTTP.</h2>
- <p class="mu">Copy these into a terminal on your computer, or press Run to execute them right here. They talk to this server, so anything you record shows up on this page, and the other way around.</p>
- <div class="tip">Windows PowerShell: type <code>curl.exe</code> instead of <code>curl</code>. Press <code>`</code> anywhere on the page to open this panel.</div>
+ <div class="dlghead"><span class="eyebrow">DEEP TERMINAL · PLAIN TEXT OVER HTTP</span><button class="btn alt sm x" id="termclose" type="button">Close ✕</button></div>
+ <h2 id="termtitle">The same station, over HTTP.</h2>
+ <p class="mu">This panel sends each command to the server for real and prints the exact <code>text/plain</code> reply. Nothing is staged: reads hit the live database, and writes add a row that the page shows immediately.</p>
+ <div class="tip">Press <code>`</code> anywhere to open this panel. On Windows PowerShell use <code>curl.exe</code>. The terminal is 72 columns wide, UTF-8, with no colour codes.</div>
  <div class="term" id="tterm">
-  <div class="bar"><i></i><i></i><i></i><span id="tstatus">ready · text/plain</span><button class="clr" id="tclear" type="button">CLEAR</button></div>
-  <pre id="tout" aria-live="polite" tabindex="0">Press Run on a curl prompt — or click the prompt itself — to execute it here and see the exact text/plain response.</pre>
+  <div class="bar"><i></i><i></i><i></i><span id="tstatus">ready · text/plain · 72 cols</span><button class="clr" id="tclear" type="button">CLEAR</button></div>
+  <pre id="tout" aria-live="polite" tabindex="0">Choose a command below and press Run — or click the command itself. The real response appears here, character for character.</pre>
  </div>
- <div class="step">See the station</div>
- <div class="cmd" data-method="GET" data-path="/"><code data-c='curl -sL {O}'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="step">Every screen of the station is in plain text</div>
- <div class="cmd" data-method="GET" data-path="/help"><code data-c='curl -sL {O}/help'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="cmd" data-method="GET" data-path="/surf"><code data-c='curl -sL {O}/surf'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="cmd" data-method="GET" data-path="/spots"><code data-c='curl -sL {O}/spots'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="cmd" data-method="GET" data-path="/sessions"><code data-c='curl -sL {O}/sessions'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="cmd" data-method="GET" data-path="/report"><code data-c='curl -sL {O}/report'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="cmd" data-method="GET" data-path="/impact"><code data-c='curl -sL {O}/impact'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="cmd" data-method="GET" data-path="/challenges"><code data-c='curl -sL {O}/challenges'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="step">Record a session (changes the shared database)</div>
- <div class="cmd" data-method="POST" data-path="/sessions" data-body="spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=me"><code data-c='curl -d "spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=me" {O}/sessions'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="step">Send an environmental report</div>
- <div class="cmd" data-method="POST" data-path="/report" data-body="spot=hossegor&amp;kind=plastic&amp;severity=3&amp;items=12"><code data-c='curl -d "spot=hossegor&amp;kind=plastic&amp;severity=3&amp;items=12" {O}/report'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="step">Read it back, then look at "Recent sessions" on this page</div>
- <div class="cmd" data-method="GET" data-path="/sessions"><code data-c='curl -sL {O}/sessions'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="cmd" data-method="GET" data-path="/impact"><code data-c='curl -sL {O}/impact'></code><button class="btn sm run" type="button">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
- <div class="step">Run the whole station on your own PC</div>
+ <p class="tcaps">Run performs a live HTTP request. GET is read-only; POST writes one demo row to the shared database. Copy puts the command on your clipboard. On a phone, swipe sideways inside the black panel to see all 72 columns.</p>
+ <div class="step">1 · Look around — GET, changes nothing</div>
+ <div class="cmd" data-method="GET" data-path="/"><code data-c='curl -sL {O}'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="GET" data-path="/help"><code data-c='curl -sL {O}/help'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="GET" data-path="/surf"><code data-c='curl -sL {O}/surf'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="GET" data-path="/spots"><code data-c='curl -sL {O}/spots'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="GET" data-path="/sessions"><code data-c='curl -sL {O}/sessions'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="GET" data-path="/report"><code data-c='curl -sL {O}/report'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="GET" data-path="/impact"><code data-c='curl -sL {O}/impact'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="GET" data-path="/challenges"><code data-c='curl -sL {O}/challenges'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="step">2 · Record something — POST, writes to the shared database</div>
+ <div class="cmd" data-method="POST" data-path="/sessions" data-body="spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=me"><code data-c='curl -d "spot=monastir&amp;minutes=60&amp;rating=4&amp;nickname=me" {O}/sessions'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="POST" data-path="/report" data-body="spot=hossegor&amp;kind=plastic&amp;severity=3&amp;items=12"><code data-c='curl -d "spot=hossegor&amp;kind=plastic&amp;severity=3&amp;items=12" {O}/report'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="step">3 · Read it back and measure the impact</div>
+ <div class="cmd" data-method="GET" data-path="/sessions"><code data-c='curl -sL {O}/sessions'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="cmd" data-method="GET" data-path="/impact"><code data-c='curl -sL {O}/impact'></code><button class="btn sm run" type="button" title="Run this request">Run</button><button class="btn alt sm copy" type="button">Copy</button></div>
+ <div class="step">4 · Run the whole station on your own machine</div>
  <div class="cmd"><code data-c='git clone https://github.com/joyy02876/website-nuit-d-info.git'></code><button class="btn alt sm copy" type="button">Copy</button></div>
  <div class="cmd"><code data-c='cd website-nuit-d-info &amp;&amp; npm start'></code><button class="btn alt sm copy" type="button">Copy</button></div>
- <p class="mu" style="font-size:.88rem">Needs Node 22.5 or newer. Then use <code>curl -sL localhost:8080</code> in a second terminal window.</p>
+ <p class="mu small">Needs Node 22.5 or newer. Then use <code>curl -sL localhost:8080</code> in a second terminal window.</p>
 </div></dialog>
 
 <script>
@@ -248,27 +254,35 @@ if(location.hash==='#terminal'||location.pathname==='/help')setTimeout(openTerm,
 const tStatus=$('#tstatus'),tOut=$('#tout');let tRunning=false;
 async function runCmd(row){
  if(tRunning||!row.dataset.method)return;
- tRunning=true;$$('.run').forEach(b=>b.disabled=true);
+ tRunning=true;
+ const runs=$$('.run');runs.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true')});
  const body=row.dataset.body,cmd=row.querySelector('code').textContent;
- tStatus.textContent='HTTP …';tOut.textContent='$ '+cmd+'\n\n…';
+ tStatus.textContent=`${row.dataset.method} ${row.dataset.path} · sending…`;
+ tOut.textContent='$ '+cmd+'\n\n…';
  tOut.closest('.term').scrollIntoView({block:'center',behavior:'smooth'});
+ const t0=performance.now();
  try{
-  const opt={method:row.dataset.method,headers:{Accept:'text/plain'}};
+  const opt={method:row.dataset.method,headers:{Accept:'text/plain'},cache:'no-store'};
   if(body){opt.headers['Content-Type']='application/x-www-form-urlencoded';opt.body=body}
   const r=await fetch(row.dataset.path+'?format=text',opt),t=await r.text();
-  tStatus.textContent='HTTP '+r.status+' · '+((r.headers.get('content-type')||'text/plain').split(';')[0]);
+  const ms=Math.round(performance.now()-t0),type=(r.headers.get('content-type')||'text/plain').split(';')[0];
+  tStatus.textContent=`${row.dataset.method} ${row.dataset.path} → HTTP ${r.status} · ${type} · ${ms} ms`;
   tOut.textContent='$ '+cmd+'\n\n'+t.trimEnd()+'\n';
-  if(row.dataset.method==='POST'&&r.ok)load().catch(()=>{});
+  if(row.dataset.method==='POST'&&r.ok)await load().catch(()=>{});
  }catch(e){tStatus.textContent='network error';tOut.textContent='$ '+cmd+'\n\nRequest failed: '+e.message+'\n'}
- tRunning=false;$$('.run').forEach(b=>b.disabled=false);
+ finally{tRunning=false;runs.forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy')})}
 }
-$('#tclear').onclick=()=>{tStatus.textContent='ready · text/plain';tOut.textContent=''};
+$('#tclear').onclick=()=>{tStatus.textContent='ready · text/plain · 72 cols';tOut.textContent=''};
 $$('.cmd').forEach(c=>{
  const code=c.querySelector('code'),copy=c.querySelector('.copy'),run=c.querySelector('.run');
- code.textContent=code.dataset.c.replaceAll('{O}',location.origin);
+ code.textContent=(code.dataset.c||code.textContent).replaceAll('{O}',location.origin);
  if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);copy.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);copy.textContent='Select + copy'}setTimeout(()=>copy.textContent='Copy',1500)};
  if(run)run.onclick=()=>runCmd(c);
- if(c.dataset.method)code.onclick=()=>runCmd(c);
+ if(c.dataset.method){
+  code.tabIndex=0;code.setAttribute('role','button');code.setAttribute('aria-label','Run '+code.textContent);
+  const fire=e=>{if(e.type==='click'||e.key==='Enter'||e.key===' '){e.preventDefault();runCmd(c)}};
+  code.onclick=fire;code.onkeydown=fire;
+ }
 });
 
 // radar
@@ -287,8 +301,11 @@ dests.forEach((d,i)=>{
  $('#blips').append(b);$('#dir').append(el('li',{},el('a',{href:d.h},d.n)))});
 
 // forms
-function wire(f,path,ok){const m=f.querySelector('.msg'),b=f.querySelector('button');f.onsubmit=async e=>{e.preventDefault();b.disabled=true;m.className='msg';m.textContent='Sending…';
- try{await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});m.className='msg ok';m.textContent=ok;load()}catch(x){m.className='msg err';m.textContent=x.message}b.disabled=false}}
+function wire(f,path,ok){const m=f.querySelector('.msg'),b=f.querySelector('button[type=submit]');f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;m.className='msg';m.textContent='Sending…';
+ try{const row=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+  m.className='msg ok';m.replaceChildren(document.createTextNode(ok+' '),el('a',{href:path+'?format=text',target:'_blank',rel:'noopener'},'See the saved row in the terminal'),document.createTextNode(' · #'+row.id));
+  const note=f.querySelector('[name=note]');if(note)note.value='';await load().catch(()=>{});
+ }catch(x){m.className='msg err';m.textContent=x.message}b.disabled=false}}
 wire($('#fs'),'/sessions','Session saved. It is now in your history and visible from the terminal too.');
 wire($('#fr'),'/report','Observation sent. Thank you.');
 
