@@ -156,7 +156,7 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
    <label for="s-nick">Nickname (optional)</label><input id="s-nick" name="nickname" maxlength="24">
    <label for="s-note">Note (optional)</label><input id="s-note" name="note" maxlength="140">
    <p><button class="btn" type="submit">Save session</button></p><div class="msg" role="status"></div>
-   <p class="mu small">Saved to the shared database. The same row is readable from a terminal with <a href="/sessions?format=text" target="_blank" rel="noopener">curl /sessions</a>.</p></form>
+   <p class="mu small">Saved to the shared database. The same row is readable from a terminal with <a href="/sessions?format=text&color=0" target="_blank" rel="noopener">curl /sessions</a>.</p></form>
   <form class="card" id="fr"><h3>Report an observation</h3>
    <label for="r-spot">Spot</label><select id="r-spot" name="spot"></select>
    <label for="r-kind">What did you see?</label><select id="r-kind" name="kind"><option value="plastic">Plastic / marine debris</option><option value="water_quality">Water pollution</option><option value="wildlife">Wildlife</option><option value="erosion">Erosion</option><option value="other">Other</option></select>
@@ -164,7 +164,7 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
    <label for="r-it">Items counted (0–999)</label><input id="r-it" name="items" type="number" min="0" max="999" value="0">
    <label for="r-note">Note (optional)</label><input id="r-note" name="note" maxlength="140">
    <p><button class="btn" type="submit">Send report</button></p><div class="msg" role="status"></div>
-   <p class="mu small">Saved to the shared database. The same row is readable from a terminal with <a href="/report?format=text" target="_blank" rel="noopener">curl /report</a>.</p></form>
+   <p class="mu small">Saved to the shared database. The same row is readable from a terminal with <a href="/report?format=text&color=0" target="_blank" rel="noopener">curl /report</a>.</p></form>
  </div>
  <h2 style="margin-top:3.5rem">My ocean activity &amp; impact</h2>
  <p class="mu">Computed only from what has been recorded in this app (browser and terminal together). Refreshes by itself.</p>
@@ -202,7 +202,7 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
  <div class="dlghead"><span class="eyebrow">DEEP TERMINAL · PLAIN TEXT OVER HTTP</span><button class="btn alt sm x" id="termclose" type="button">Close ✕</button></div>
  <h2 id="termtitle">The same station, over HTTP.</h2>
  <p class="mu">This panel sends each command to the server for real and prints the exact <code>text/plain</code> reply. Nothing is staged: reads hit the live database, and writes add a row that the page shows immediately.</p>
- <div class="tip">Press <code>`</code> anywhere to open this panel. On Windows PowerShell use <code>curl.exe</code>. The terminal is 72 columns wide, UTF-8, with no colour codes.</div>
+ <div class="tip">Press <code>`</code> anywhere to open this panel. On Windows PowerShell use <code>curl.exe</code>. The terminal is 72 columns wide, UTF-8, with ANSI truecolor - curl shows it in your shell, and this panel renders it here.</div>
  <div class="tip" id="filetip" hidden></div>
  <div class="term" id="tterm">
   <div class="bar"><i></i><i></i><i></i><span id="tstatus">ready · text/plain · 72 cols</span><button class="clr" id="tclear" type="button">CLEAR</button></div>
@@ -255,6 +255,32 @@ addEventListener('hashchange',()=>{if(location.hash==='#terminal')openTerm()});
 if(location.hash==='#terminal'||location.pathname==='/help')setTimeout(openTerm,400);
 
 const tStatus=$('#tstatus'),tOut=$('#tout');let tRunning=false;
+const escHtml=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Draw the terminal's ANSI truecolor in the panel: escape first, then wrap spans.
+function ansiToHtml(s){
+ let out='',last=0,open=false;
+ s.replace(/\u001b\[([0-9;]*)m/g,(m,codes,idx)=>{
+  out+=escHtml(s.slice(last,idx));
+  if(open){out+='</span>';open=false}
+  const c=codes.split(';').map(Number);
+  if(!(c.length===1&&c[0]===0)){
+   const st=[];let k=0;
+   while(k<c.length){
+    const n=c[k];
+    if(n===1){st.push('font-weight:700');k++}
+    else if(n===2){st.push('opacity:.7');k++}
+    else if(n===38&&c[k+1]===2){st.push('color:rgb('+c[k+2]+','+c[k+3]+','+c[k+4]+')');k+=5}
+    else k++;
+   }
+   if(st.length){out+='<span style="'+st.join(';')+'">';open=true}
+  }
+  last=idx+m.length;
+  return m;
+ });
+ out+=escHtml(s.slice(last));
+ if(open)out+='</span>';
+ return out;
+}
 async function send(method,path,body,label,status,out){
  if(tRunning)return;
  tRunning=true;
@@ -269,7 +295,8 @@ async function send(method,path,body,label,status,out){
   const r=await fetch(ORIGIN+path+'?format=text',opt),t=await r.text();
   const ms=Math.round(performance.now()-t0),type=(r.headers.get('content-type')||'text/plain').split(';')[0];
   status.textContent=`${method} ${path} → HTTP ${r.status} · ${type} · ${ms} ms`;
-  out.textContent='$ '+label+'\n\n'+t.trimEnd()+'\n';
+  const prompt=document.createElement('span');prompt.style.color='#4fe3c1';prompt.textContent='$ '+label+'\n\n';
+  out.replaceChildren(prompt);out.insertAdjacentHTML('beforeend',ansiToHtml(t.trimEnd()+'\n'));
   if(method==='POST'&&r.ok)await load().catch(()=>{});
  }catch(e){status.textContent='network error';out.textContent='$ '+label+'\n\nRequest failed: '+e.message+'\n\nCould not reach '+ORIGIN+path+'.\nCheck the connection, or paste the command into a terminal.\n'}
  finally{tRunning=false;all.forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy')})}
@@ -291,7 +318,7 @@ $$('.cmd').forEach(c=>{
 if(!SERVED){
  const t=$('#filetip');t.hidden=false;
  t.append('This page was opened from a file, so Run and the forms send their requests to ',el('code',{},ORIGIN),' instead of a local server.');
- $$('a[href$="?format=text"]').forEach(a=>a.href=ORIGIN+a.getAttribute('href'));
+ $$('a[href*="format=text"]').forEach(a=>{const h=a.getAttribute('href');a.href=ORIGIN+h+(h.includes('color=0')?'':'&color=0')});
 }
 
 // radar
@@ -312,7 +339,7 @@ dests.forEach((d,i)=>{
 // forms
 function wire(f,path,ok){const m=f.querySelector('.msg'),b=f.querySelector('button[type=submit]');f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;m.className='msg';m.textContent='Sending…';
  try{const row=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
-  m.className='msg ok';m.replaceChildren(document.createTextNode(ok+' '),el('a',{href:ORIGIN+path+'?format=text',target:'_blank',rel:'noopener'},'See the saved row in the terminal'),document.createTextNode(' · #'+row.id));
+  m.className='msg ok';m.replaceChildren(document.createTextNode(ok+' '),el('a',{href:ORIGIN+path+'?format=text&color=0',target:'_blank',rel:'noopener'},'See the saved row in the terminal'),document.createTextNode(' · #'+row.id));
   const note=f.querySelector('[name=note]');if(note)note.value='';await load().catch(()=>{});
  }catch(x){m.className='msg err';m.textContent=x.message}b.disabled=false}}
 wire($('#fs'),'/sessions','Session saved. It is now in your history and visible from the terminal too.');
