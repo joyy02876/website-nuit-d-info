@@ -102,6 +102,7 @@ dialog::backdrop{background:rgba(2,11,20,.72)}
 footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;background:var(--d0)}
 </style></head>
 <body>
+<div class="alert" id="filewarn" role="status" hidden style="margin:0;border-radius:0;border-width:0 0 1px;text-align:center"></div>
 <header class="top"><b>SURFRIDER 2046</b><nav aria-label="Main"><a href="#sonar">Radar</a><a href="#surf">Surf Command</a><a href="#vault">Sunken Vault</a><a href="#reef">Breaker Reef</a><a href="#mission">Mission Control</a><button class="termbtn" id="termbtn" type="button" aria-haspopup="dialog" aria-label="Terminal access (curl)" title="Terminal access — press the ` key">›_</button></nav></header>
 
 <section class="hero" id="top">
@@ -203,6 +204,7 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
  <h2 id="termtitle">The same station, over HTTP.</h2>
  <p class="mu">This panel sends each command to the server for real and prints the exact <code>text/plain</code> reply. Nothing is staged: reads hit the live database, and writes add a row that the page shows immediately.</p>
  <div class="tip">Press <code>`</code> anywhere to open this panel. On Windows PowerShell use <code>curl.exe</code>. The terminal is 72 columns wide, UTF-8, with no colour codes.</div>
+ <div class="tip" id="filetip" hidden></div>
  <div class="term" id="tterm">
   <div class="bar"><i></i><i></i><i></i><span id="tstatus">ready · text/plain · 72 cols</span><button class="clr" id="tclear" type="button">CLEAR</button></div>
   <pre id="tout" aria-live="polite" tabindex="0">Choose a command below and press Run — or click the command itself. The real response appears here, character for character.</pre>
@@ -232,7 +234,9 @@ footer{padding:3rem 1rem;text-align:center;color:var(--mu);font-size:.85rem;back
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==='class'?e.className=v:e.setAttribute(x,v);e.append(...k);return e};
-const api=async(p,o)=>{const r=await fetch('/api'+p,o),j=await r.json();if(!r.ok)throw new Error((j.errors||[j.error||'Error']).join(' · '));return j};
+// A saved copy opened as a file has no server of its own: talk to the live station instead.
+const SERVED=/^https?:$/.test(location.protocol),ORIGIN=SERVED?location.origin:'https://surfrider-2046.fly.dev';
+const api=async(p,o)=>{const r=await fetch(ORIGIN+'/api'+p,o),j=await r.json();if(!r.ok)throw new Error((j.errors||[j.error||'Error']).join(' · '));return j};
 const TEAM=[]; // add names here, e.g. ["Name — role"]
 let spots=[];const sn=id=>(spots.find(s=>s.id===id)||{name:id}).name;
 
@@ -264,18 +268,18 @@ async function runCmd(row){
  try{
   const opt={method:row.dataset.method,headers:{Accept:'text/plain'},cache:'no-store'};
   if(body){opt.headers['Content-Type']='application/x-www-form-urlencoded';opt.body=body}
-  const r=await fetch(row.dataset.path+'?format=text',opt),t=await r.text();
+  const r=await fetch(ORIGIN+row.dataset.path+'?format=text',opt),t=await r.text();
   const ms=Math.round(performance.now()-t0),type=(r.headers.get('content-type')||'text/plain').split(';')[0];
   tStatus.textContent=`${row.dataset.method} ${row.dataset.path} → HTTP ${r.status} · ${type} · ${ms} ms`;
   tOut.textContent='$ '+cmd+'\n\n'+t.trimEnd()+'\n';
   if(row.dataset.method==='POST'&&r.ok)await load().catch(()=>{});
- }catch(e){tStatus.textContent='network error';tOut.textContent='$ '+cmd+'\n\nRequest failed: '+e.message+'\n'}
+ }catch(e){tStatus.textContent='network error';tOut.textContent='$ '+cmd+'\n\nRequest failed: '+e.message+'\n\nCould not reach '+ORIGIN+row.dataset.path+'.\nCheck the connection, or paste the command into a terminal.\n'}
  finally{tRunning=false;runs.forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy')})}
 }
 $('#tclear').onclick=()=>{tStatus.textContent='ready · text/plain · 72 cols';tOut.textContent=''};
 $$('.cmd').forEach(c=>{
  const code=c.querySelector('code'),copy=c.querySelector('.copy'),run=c.querySelector('.run');
- code.textContent=(code.dataset.c||code.textContent).replaceAll('{O}',location.origin);
+ code.textContent=(code.dataset.c||code.textContent).replaceAll('{O}',ORIGIN);
  if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);copy.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);copy.textContent='Select + copy'}setTimeout(()=>copy.textContent='Copy',1500)};
  if(run)run.onclick=()=>runCmd(c);
  if(c.dataset.method){
@@ -284,6 +288,14 @@ $$('.cmd').forEach(c=>{
   code.onclick=fire;code.onkeydown=fire;
  }
 });
+
+if(!SERVED){
+ const w=$('#filewarn');w.hidden=false;
+ w.append('LOCAL FILE PREVIEW · requests go to the live station at ',el('a',{href:ORIGIN},ORIGIN),' — same database. Open that address for the full experience.');
+ const t=$('#filetip');t.hidden=false;
+ t.append('This page was opened from a file, so Run and the forms send their requests to ',el('code',{},ORIGIN),' instead of a local server.');
+ $$('a[href$="?format=text"]').forEach(a=>a.href=ORIGIN+a.getAttribute('href'));
+}
 
 // radar
 const dests=[
@@ -303,7 +315,7 @@ dests.forEach((d,i)=>{
 // forms
 function wire(f,path,ok){const m=f.querySelector('.msg'),b=f.querySelector('button[type=submit]');f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;m.className='msg';m.textContent='Sending…';
  try{const row=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
-  m.className='msg ok';m.replaceChildren(document.createTextNode(ok+' '),el('a',{href:path+'?format=text',target:'_blank',rel:'noopener'},'See the saved row in the terminal'),document.createTextNode(' · #'+row.id));
+  m.className='msg ok';m.replaceChildren(document.createTextNode(ok+' '),el('a',{href:ORIGIN+path+'?format=text',target:'_blank',rel:'noopener'},'See the saved row in the terminal'),document.createTextNode(' · #'+row.id));
   const note=f.querySelector('[name=note]');if(note)note.value='';await load().catch(()=>{});
  }catch(x){m.className='msg err';m.textContent=x.message}b.disabled=false}}
 wire($('#fs'),'/sessions','Session saved. It is now in your history and visible from the terminal too.');

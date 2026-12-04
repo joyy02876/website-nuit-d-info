@@ -86,3 +86,12 @@ test('image route serves nothing outside allowlist', async () => {
   assert.equal((await curl('/img/nope.jpg')).status, 404);
   assert.equal((await curl('/img/..%2Fsrc%2Fdb.js')).status, 404);
 });
+test('saved file page (Origin: null) may use the API; other origins may not', async () => {
+  const pre = await fetch(base + '/api/sessions', { method: 'OPTIONS', headers: { Origin: 'null', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } });
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('access-control-allow-origin'), 'null');
+  const own = await fetch(base + '/api/spots', { headers: { Origin: 'null' } });
+  assert.equal(own.headers.get('access-control-allow-origin'), 'null');
+  const other = await fetch(base + '/api/spots', { headers: { Origin: 'https://evil.example' } });
+  assert.equal(other.headers.get('access-control-allow-origin'), null);
+});

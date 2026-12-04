@@ -21,7 +21,7 @@ export function createApp(db = openDb(), env = process.env) {
   };
 
   const send = (res, status, type, body, extra = {}) => {
-    res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept, User-Agent', ...extra });
+    res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept, User-Agent, Origin', ...extra });
     res.end(body);
   };
   const text = (res, status, body) => send(res, status, 'text/plain; charset=utf-8', body);
@@ -64,6 +64,16 @@ export function createApp(db = openDb(), env = process.env) {
     const ip = req.headers['fly-client-ip'] || req.socket.remoteAddress || 'unknown';
     const isWrite = req.method === 'POST';
     const base = baseUrl(req);
+    // A saved copy of the page opened as a file has Origin: null; let it use the station.
+    if (req.method === 'OPTIONS') {
+      const h = { Vary: 'Origin' };
+      if (req.headers.origin === 'null') Object.assign(h, {
+        'Access-Control-Allow-Origin': 'null', 'Access-Control-Allow-Methods': 'GET, POST, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Accept', 'Access-Control-Max-Age': '600',
+      });
+      res.writeHead(204, h); res.end(); return;
+    }
+    if (req.headers.origin === 'null') res.setHeader('Access-Control-Allow-Origin', 'null');
     if (limited(ip, isWrite)) return wantsText(req, url) ? text(res, 429, T.renderError(429, ['Too many requests. Slow down and retry in a minute.'], base)) : json(res, 429, { error: 'Too many requests' });
 
     const isApi = path.startsWith('/api/');
